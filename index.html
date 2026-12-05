@@ -119,7 +119,7 @@ scene.fog=new THREE.Fog(0x91c5e5,55,145);
 const camera=new THREE.PerspectiveCamera(
  70,innerWidth/innerHeight,.1,250
 );
-
+const clock = new THREE.Clock();
 const renderer=new THREE.WebGLRenderer({
  antialias:false,
  powerPreference:"high-performance"
