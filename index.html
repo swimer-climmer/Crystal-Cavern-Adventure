@@ -372,12 +372,43 @@ const shots=[];
 const enemyShots=[];
 const particles=[];
 
-function projectile(start,dir,owner="player",damage=1){
- const mat=owner==="player"?materials.cyan:materials.red;
- const mesh=makeMesh(new THREE.SphereGeometry(.32,8,8),mat,start.x,start.y,start.z);
- const speed=owner==="player"?85:24;
+ function projectile(start,dir,owner="player",damage=1){
+ let mesh;
+
+ if(owner==="enemy"){
+  const tomato=new THREE.Group();
+
+  const fruit=new THREE.Mesh(
+   new THREE.SphereGeometry(.42,12,10),
+   new THREE.MeshStandardMaterial({color:0xe52525,roughness:.5})
+  );
+  tomato.add(fruit);
+
+  const stem=new THREE.Mesh(
+   new THREE.ConeGeometry(.13,.25,5),
+   new THREE.MeshStandardMaterial({color:0x35a84b})
+  );
+  stem.position.y=.4;
+  tomato.add(stem);
+
+  tomato.position.copy(start);
+  world.add(tomato);
+  mesh=tomato;
+ }else{
+  mesh=makeMesh(
+   new THREE.SphereGeometry(.32,8,8),
+   materials.cyan,
+   start.x,start.y,start.z
+  );
+ }
+
+ const speed=owner==="player"?85:20;
  const velocity=dir.clone().normalize().multiplyScalar(speed);
- (owner==="player"?shots:enemyShots).push({mesh,velocity,life:3,damage});
+
+ (owner==="player"?shots:enemyShots).push({
+  mesh,velocity,life:3,damage,
+  harmless:owner==="enemy"
+ });
 }
 
 function burst(x,y,z,color=0x29ddff,count=12){
@@ -772,15 +803,20 @@ function updateProjectiles(dt){
      remove=true;
     }
    }else{
-    if(s.mesh.position.distanceTo(player.position.clone().add(new THREE.Vector3(0,1,0)))<2){
-     damagePlayer(s.damage);
-     remove=true;
-    }
-   }
-   if(remove){
-    world.remove(s.mesh);
-    list.splice(i,1);
-   }
+   
+ // Enemy tomatoes are harmless.
+ // They fly toward the player but never cause damage.
+ if(s.mesh.position.distanceTo(player.position.clone().add(new THREE.Vector3(0,1,0)))<2){
+  remove=true;
+  burst(
+   s.mesh.position.x,
+   s.mesh.position.y,
+   s.mesh.position.z,
+   0xff5555,
+   3
+  );
+ }
+}
   }
  }
 }
