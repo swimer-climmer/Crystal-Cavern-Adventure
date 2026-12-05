@@ -3,716 +3,945 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Crystal Cavern Adventure 9.0</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Crystal Cavern Adventure 10.0</title>
 <style>
 *{box-sizing:border-box}
-html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#071522;color:white;font-family:Arial,sans-serif}
-#game{position:fixed;inset:0}
+body{margin:0;overflow:hidden;background:#07111b;font-family:Arial,sans-serif;color:white}
 canvas{display:block}
-.overlay{position:fixed;inset:0;z-index:10;display:flex;align-items:center;justify-content:center;background:linear-gradient(130deg,#071522ee,#102a40dd);text-align:center}
-.card{width:min(650px,92vw);padding:30px;border:1px solid #79dfff66;border-radius:18px;background:linear-gradient(145deg,#12334dee,#071725f5);box-shadow:0 20px 80px #000b}
-h1{font: bold clamp(38px,7vw,68px) Georgia;color:#b8f2ff;text-shadow:0 0 25px #39caff88;margin:15px 0}
-p{color:#c8d9e8;line-height:1.6}
-button{border:0;border-radius:8px;padding:13px 24px;margin:5px;background:linear-gradient(135deg,#a2f1ff,#288acb);font-weight:bold;cursor:pointer;color:#061b2a}
-#hud{display:none;position:fixed;inset:0;pointer-events:none;z-index:4}
-.panel{background:#071a2bdc;border:1px solid #ffffff40;border-radius:10px;padding:11px;backdrop-filter:blur(7px)}
-#stats{position:absolute;top:12px;left:12px;width:205px}
-.label{font-size:10px;letter-spacing:2px;color:#c6d7e9;margin:5px 0}
-.bar{height:9px;background:#263b51;border-radius:8px;margin:5px 0 9px;overflow:hidden}
-.fill{height:100%;width:100%;transition:width .12s}
-#hp{background:linear-gradient(90deg,#a62b48,#ff8491)}
-#energy{background:linear-gradient(90deg,#246ec9,#8aeaff)}
-#boost{background:linear-gradient(90deg,#168cc9,#8cffff)}
-#quest{position:absolute;left:12px;top:150px;width:220px;font-size:12px;line-height:1.5}
-#quest strong{display:block;color:#8deaff;font-size:16px;margin-bottom:6px}
-#right{position:absolute;right:12px;top:12px;text-align:right;font-size:12px}
-#right b{font-size:23px;color:#8deaff}
-#bossUI{position:absolute;top:15px;left:50%;transform:translateX(-50%);width:min(360px,55vw);display:none;text-align:center}
-#bossUI .bar{height:13px}
-#bossFill{background:linear-gradient(90deg,#e43e52,#ffad63)}
-#toast{position:absolute;top:20%;left:50%;transform:translateX(-50%);opacity:0;transition:opacity .2s;font-size:17px;text-shadow:0 2px 5px black}
-#hint{position:absolute;bottom:100px;left:50%;transform:translateX(-50%);white-space:nowrap;display:none}
-#skills{position:absolute;bottom:12px;left:50%;transform:translateX(-50%);display:flex;gap:5px}
-.skill{background:#10223aee;border:1px solid #ffffff55;border-radius:8px;padding:8px 10px;font-size:10px;text-align:center}
-.skill b{display:block;color:#8deaff;font-size:16px}
-#error{display:none}
-#error pre{white-space:pre-wrap;text-align:left;color:#ffbcbc;font-size:12px}
-@media(max-width:600px){#stats{width:155px}#quest{width:170px;top:145px}#skills{gap:2px}.skill{padding:6px;font-size:8px}}
+#hud{position:fixed;inset:0;pointer-events:none}
+.panel{background:rgba(4,13,24,.78);border:1px solid rgba(110,220,255,.3);border-radius:10px;padding:12px;backdrop-filter:blur(5px)}
+#stats{position:absolute;top:15px;left:15px;min-width:190px}
+#quest{position:absolute;top:15px;right:15px;width:235px}
+#bossPanel{position:absolute;top:115px;left:50%;transform:translateX(-50%);width:min(430px,85vw);display:none;text-align:center}
+.bar{height:12px;background:#253444;border-radius:8px;overflow:hidden;margin-top:6px}
+.fill{height:100%;width:100%;background:linear-gradient(90deg,#13d9ff,#8d7bff)}
+#healthFill{background:linear-gradient(90deg,#35e58b,#c4f35a)}
+#bossFill{background:linear-gradient(90deg,#ff384e,#ff9b39)}
+#warning{position:absolute;top:43%;left:50%;transform:translate(-50%,-50%);font-size:clamp(22px,4vw,40px);font-weight:bold;color:#ff5555;text-shadow:0 0 15px red;display:none;text-align:center}
+#message{position:absolute;bottom:100px;left:50%;transform:translateX(-50%);background:#071827dd;padding:12px 22px;border-radius:9px;text-align:center;opacity:0;transition:opacity .2s}
+#controls{position:absolute;bottom:15px;left:15px;font-size:12px;line-height:1.6;color:#d5e8f5}
+#speed{font-size:21px;font-weight:bold;color:#4ce6ff}
+#menu{position:fixed;inset:0;background:radial-gradient(circle at center,#173b50,#06101b 70%);display:flex;align-items:center;justify-content:center;z-index:5;text-align:center}
+#menuBox{max-width:620px;padding:28px}
+h1{font-size:clamp(35px,7vw,65px);margin:0 0 10px;color:#67e8ff;text-shadow:0 0 22px #00bfff}
+button{background:linear-gradient(90deg,#087caa,#5145c8);border:0;color:white;padding:14px 28px;border-radius:8px;font-size:18px;font-weight:bold;cursor:pointer}
+button:hover{filter:brightness(1.25)}
+#pause{position:fixed;inset:0;background:#020914dd;display:none;align-items:center;justify-content:center;z-index:4;text-align:center}
+.small{font-size:13px;color:#a9c6d9}
 </style>
 </head>
 <body>
-<div id="game"></div>
 
-<div id="menu" class="overlay">
- <div class="card">
-  <div style="letter-spacing:5px;color:#8deaff;font-size:11px">OPEN WORLD HIGH-SPEED ADVENTURE</div>
-  <h1>CRYSTAL<br>CAVERN</h1>
-  <div style="color:#8deaff;letter-spacing:4px">EXTREME VELOCITY</div>
-  <p>Race across a mysterious island, explore ancient machines, defeat robotic guardians and challenge the giant Titan.</p>
-  <button id="start">START ADVENTURE</button>
-  <p style="font-size:12px">
-   WASD Move · Mouse Look · Space Jump<br>
-   Space Again Double Jump · Shift Boost · F Air Dash<br>
-   Q Homing Attack · E Grind Rail · Left Click Energy Shot · Esc Pause
-  </p>
+<div id="menu">
+ <div id="menuBox">
+  <h1>CRYSTAL CAVERN</h1>
+  <h2>10.0 — TITAN RISING</h2>
+  <p>Explore a mysterious island of ancient machines. Collect energy cores, defeat robotic enemies, and awaken the Titan Guardian.</p>
+  <p class="small">A futuristic open-world action adventure</p>
+  <button id="startBtn">START ADVENTURE</button>
+  <p class="small">WASD move · Mouse look · Shift boost · Space jump · F air dash · Q homing attack · E grind · Click energy shot</p>
  </div>
 </div>
 
-<div id="pause" class="overlay" style="display:none">
- <div class="card"><h1>PAUSED</h1><button id="resume">RESUME</button><button onclick="location.reload()">RESTART</button></div>
-</div>
-
-<div id="error" class="overlay" style="display:none">
- <div class="card"><h1>GAME ERROR</h1><pre id="errorText"></pre><button onclick="location.reload()">RELOAD</button></div>
+<div id="pause">
+ <div>
+  <h1>PAUSED</h1>
+  <p>Take a break, explorer.</p>
+  <button id="resumeBtn">RESUME</button>
+ </div>
 </div>
 
 <div id="hud">
  <div id="stats" class="panel">
-  <div class="label">HEALTH</div><div class="bar"><div id="hp" class="fill"></div></div>
-  <div class="label">ENERGY</div><div class="bar"><div id="energy" class="fill"></div></div>
-  <div class="label">BOOST</div><div class="bar"><div id="boost" class="fill"></div></div>
+  <b>EXPLORER STATUS</b>
+  <div style="margin-top:8px">Health</div>
+  <div class="bar"><div id="healthFill" class="fill"></div></div>
+  <div style="margin-top:8px">Energy: <span id="energy">100</span></div>
+  <div>Rings: <span id="rings">0</span></div>
+  <div>Score: <span id="score">0</span></div>
+  <div>Combo: <span id="combo">x1</span></div>
+  <div id="speed">0 km/h</div>
  </div>
- <div id="quest" class="panel"><strong>ISLAND EXPLORATION</strong>Collect 5 energy cores.</div>
- <div id="right" class="panel">
-  CORES <b id="cores">0</b><br>
-  RINGS <b id="rings">0</b><br>
-  COMBO <b id="combo">0</b><br>
-  SCORE <b id="score">0</b><br>
-  SPEED <b id="speed">0</b>
+
+ <div id="quest" class="panel">
+  <b>MISSION</b>
+  <p id="questText">Find 5 energy cores to activate the Titan Guardian.</p>
+  <div>Energy cores: <span id="cores">0</span>/5</div>
+  <div class="bar"><div id="coreFill" class="fill" style="width:0%"></div></div>
+  <p class="small" id="checkpointText">Checkpoint: Island Entrance</p>
  </div>
- <div id="bossUI" class="panel">
-  TITAN GUARDIAN
+
+ <div id="bossPanel" class="panel">
+  <b>TITAN GUARDIAN</b>
   <div class="bar"><div id="bossFill" class="fill"></div></div>
+  <div class="small" id="bossHealthText">100% POWER</div>
  </div>
- <div id="hint" class="panel"></div>
- <div id="toast"></div>
- <div id="skills">
-  <div class="skill"><b>SHIFT</b>BOOST</div>
-  <div class="skill"><b>SPACE</b>JUMP</div>
-  <div class="skill"><b>F</b>DASH</div>
-  <div class="skill"><b>Q</b>HOMING</div>
-  <div class="skill"><b>E</b>RAIL</div>
+
+ <div id="warning">TITAN GROUND SLAM!</div>
+ <div id="message"></div>
+ <div id="controls" class="panel">
+  <b>CONTROLS</b><br>
+  WASD — Move<br>
+  Mouse — Look around<br>
+  SHIFT — Boost<br>
+  SPACE — Jump / Double jump<br>
+  F — Air dash<br>
+  Q — Homing attack<br>
+  E — Grind nearby rail<br>
+  LEFT CLICK — Energy shot<br>
+  ESC — Pause
  </div>
 </div>
 
 <script type="module">
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
 
-const $=id=>document.getElementById(id);
-const scene=new THREE.Scene();
-scene.background=new THREE.Color(0x91bcd4);
-scene.fog=new THREE.FogExp2(0x91bcd4,.0026);
+/* ---------------- SETUP ---------------- */
 
-const camera=new THREE.PerspectiveCamera(72,innerWidth/innerHeight,.1,700);
-const renderer=new THREE.WebGLRenderer({antialias:false,powerPreference:'high-performance'});
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x79b9d0);
+scene.fog = new THREE.Fog(0x79b9d0,90,330);
+
+const camera = new THREE.PerspectiveCamera(75,innerWidth/innerHeight,.1,700);
+const renderer = new THREE.WebGLRenderer({antialias:true,powerPreference:"high-performance"});
 renderer.setSize(innerWidth,innerHeight);
-renderer.setPixelRatio(Math.min(devicePixelRatio,1.25));
-renderer.outputColorSpace=THREE.SRGBColorSpace;
-renderer.toneMapping=THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure=1.15;
-$('game').appendChild(renderer.domElement);
+renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));
+renderer.shadowMap.enabled=false;
+document.body.appendChild(renderer.domElement);
 
-const clock=new THREE.Clock();
-const keys={};
-const solids=[],cores=[],rings=[],enemies=[],shots=[],particles=[],rails=[],springs=[],platforms=[],checkpoints=[];
-const WORLD=300;
-const V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z);
+scene.add(new THREE.HemisphereLight(0xc9f4ff,0x34422d,2));
+const sun = new THREE.DirectionalLight(0xffffff,2.1);
+sun.position.set(-80,140,80);
+scene.add(sun);
 
+const clock = new THREE.Clock();
+const keys = {};
 let started=false,paused=false;
+let mouseDown=false;
 let yaw=0,pitch=-.12;
-let health=100,energy=100,boost=100;
-let coreCount=0,ringCount=0,score=0,combo=0;
-let velocityY=0,onGround=true,doubleJump=true;
-let boosting=false,grinding=false;
-let activeRail=null,railProgress=0;
-let homingTarget=null,homingTimer=0,dashTimer=0,damageTimer=0;
-let toastTimer=0,gameTime=0,comboTimer=0;
-let checkpoint=V(0,0,0);
-let boss=null,bossHealth=100,bossActive=false,bossDefeated=false;
-let lastDirection=V(0,0,-1);
+let health=100,energy=100,rings=0,score=0,cores=0;
+let combo=1,comboTimer=0;
+let boost=0,dashTimer=0,homingTimer=0;
+let jumpPressed=false;
+let canDoubleJump=true;
+let grounded=false;
+let railActive=false,railTimer=0;
+let bossActive=false,bossDefeated=false;
+let bossWarning=false,bossAttackTimer=5;
+let checkpoint=new THREE.Vector3(0,0,0);
+let checkpointName="Island Entrance";
+let invulnerable=0;
+let messageTimer=0;
+let gameTime=0;
 
-function material(color,rough=.8,metal=0,glow=0){
- return new THREE.MeshStandardMaterial({color,roughness:rough,metalness:metal,emissive:glow?color:0,emissiveIntensity:glow});
+const player={
+ position:new THREE.Vector3(0,0,0),
+ velocity:new THREE.Vector3(),
+ direction:new THREE.Vector3(0,0,-1),
+ speed:0
+};
+
+const world = new THREE.Group();
+scene.add(world);
+
+const materials={
+ grass:new THREE.MeshStandardMaterial({color:0x477d53,roughness:1}),
+ rock:new THREE.MeshStandardMaterial({color:0x596a75,roughness:.9}),
+ dark:new THREE.MeshStandardMaterial({color:0x152b3b,metalness:.6,roughness:.4}),
+ metal:new THREE.MeshStandardMaterial({color:0x7b9eaa,metalness:.8,roughness:.25}),
+ cyan:new THREE.MeshStandardMaterial({color:0x22ddff,emissive:0x087b99,emissiveIntensity:1.8}),
+ gold:new THREE.MeshStandardMaterial({color:0xffd34e,emissive:0x805000,emissiveIntensity:.6}),
+ red:new THREE.MeshStandardMaterial({color:0xc93242,emissive:0x7c0712,emissiveIntensity:.5}),
+ white:new THREE.MeshStandardMaterial({color:0xe9f7ff})
+};
+
+function ground(x,z){
+ return Math.sin(x*.025)*2.5+Math.cos(z*.032)*2.1+
+ Math.sin((x+z)*.018)*2.2+
+ Math.max(0,Math.sin(x*.012)*Math.cos(z*.016))*3;
 }
-function make(geo,mat,x,y,z,parent=scene){
+
+function makeMesh(geo,mat,x,y,z,parent=world){
  const m=new THREE.Mesh(geo,mat);
  m.position.set(x,y,z);
  parent.add(m);
  return m;
 }
-function ground(x,z){
- return 1.6*Math.sin(x*.023)*Math.cos(z*.026)+.8*Math.sin(z*.045+x*.02)+.3*Math.sin(x*.09)*Math.sin(z*.08);
-}
-function say(s){
- $('toast').textContent=s;
- $('toast').style.opacity=1;
- toastTimer=2;
-}
-function burst(p,color=0x55dfff,count=12){
- for(let i=0;i<count;i++){
-  const m=make(new THREE.SphereGeometry(.07,5,5),new THREE.MeshBasicMaterial({color,transparent:true}),p.x,p.y,p.z);
-  particles.push({mesh:m,vel:V((Math.random()-.5)*10,Math.random()*8,(Math.random()-.5)*10),life:.5+Math.random()*.6});
- }
+
+function box(x,y,z,sx,sy,sz,mat,parent=world){
+ return makeMesh(new THREE.BoxGeometry(sx,sy,sz),mat,x,y,z,parent);
 }
 
-/* LIGHTS */
-scene.add(new THREE.HemisphereLight(0xdaf1ff,0x334c3a,2));
-const sun=new THREE.DirectionalLight(0xffe5c1,2.7);
-sun.position.set(-60,100,50);
-scene.add(sun);
-scene.add(new THREE.DirectionalLight(0x6ca9ff,.7));
+function sphere(x,y,z,r,mat,parent=world){
+ return makeMesh(new THREE.SphereGeometry(r,12,10),mat,x,y,z,parent);
+}
 
-/* TERRAIN */
-const geo=new THREE.PlaneGeometry(WORLD,WORLD,115,115);
-geo.rotateX(-Math.PI/2);
-const pos=geo.attributes.position,colors=[];
+/* ---------------- TERRAIN ---------------- */
+
+const terrainGeo=new THREE.PlaneGeometry(500,500,100,100);
+terrainGeo.rotateX(-Math.PI/2);
+const pos=terrainGeo.attributes.position;
+const colors=[];
 for(let i=0;i<pos.count;i++){
- const x=pos.getX(i),z=pos.getZ(i),h=ground(x,z);
- pos.setY(i,h);
- const c=new THREE.Color(h>1.5?0x858b76:h<-.8?0x315e51:0x54845e);
+ const x=pos.getX(i),z=pos.getZ(i);
+ const y=ground(x,z);
+ pos.setY(i,y);
+ const c=new THREE.Color();
+ if(y>5)c.setHex(0x747c80);
+ else if(y>2)c.setHex(0x63815b);
+ else c.setHex(0x397b50);
  colors.push(c.r,c.g,c.b);
 }
-geo.setAttribute('color',new THREE.Float32BufferAttribute(colors,3));
-geo.computeVertexNormals();
-make(geo,new THREE.MeshStandardMaterial({vertexColors:true,roughness:1}),0,0,0);
+terrainGeo.setAttribute('color',new THREE.Float32BufferAttribute(colors,3));
+terrainGeo.computeVertexNormals();
+const terrain=makeMesh(terrainGeo,new THREE.MeshStandardMaterial({vertexColors:true,roughness:1}),0,0,0);
+terrain.frustumCulled=false;
 
-/* DISTANT CLIFFS */
-for(let i=0;i<35;i++){
- const a=i/35*Math.PI*2,r=135+Math.sin(i*2)*12;
- const x=Math.cos(a)*r,z=Math.sin(a)*r,h=30+Math.random()*40;
- make(new THREE.ConeGeometry(16+Math.random()*10,h,6),material(0x657b84),x,h/2-4,z);
-}
+/* ---------------- WATER ---------------- */
 
-/* INSTANCED FOREST */
-const trunkGeo=new THREE.CylinderGeometry(.25,.42,4.5,6);
-const crownGeo=new THREE.ConeGeometry(2.2,5.5,6);
-const trunkMesh=new THREE.InstancedMesh(trunkGeo,material(0x59402d),280);
-const crownMesh=new THREE.InstancedMesh(crownGeo,material(0x205744),280);
-const dummy=new THREE.Object3D();
-let treeCount=0;
-for(let i=0;i<280;i++){
- const x=(Math.random()-.5)*240,z=(Math.random()-.5)*240;
- if(Math.hypot(x,z)<22)continue;
- const s=.7+Math.random()*.9,y=ground(x,z);
- dummy.position.set(x,y+2.25*s,z);dummy.scale.setScalar(s);dummy.rotation.y=Math.random()*6;dummy.updateMatrix();
- trunkMesh.setMatrixAt(treeCount,dummy.matrix);
- dummy.position.set(x,y+5*s,z);dummy.updateMatrix();crownMesh.setMatrixAt(treeCount,dummy.matrix);
- solids.push({x,z,r:1.1*s});treeCount++;
-}
-trunkMesh.count=treeCount;crownMesh.count=treeCount;
-scene.add(trunkMesh,crownMesh);
-
-/* ROCKS */
-for(let i=0;i<70;i++){
- const x=(Math.random()-.5)*240,z=(Math.random()-.5)*240;
- if(Math.hypot(x,z)<15)continue;
- const s=.5+Math.random()*1.5;
- make(new THREE.DodecahedronGeometry(s,0),material(0x697983),x,ground(x,z)+s*.5,z);
-}
-
-/* ANCIENT STRUCTURES */
-function pillar(x,z,h=18){
- const y=ground(x,z);
- make(new THREE.CylinderGeometry(2.1,2.8,h,8),material(0x687b80,.7,.3),x,y+h/2,z);
- make(new THREE.CylinderGeometry(3.1,3.1,.7,8),material(0x8c9a94,.5,.4),x,y+h,z);
- const l=new THREE.PointLight(0x31d9ff,1.5,12);
- l.position.set(x,y+h,z);scene.add(l);
- solids.push({x,z,r:2.7});
-}
-for(let i=0;i<15;i++){
- const a=i/15*Math.PI*2;
- pillar(Math.cos(a)*52,Math.sin(a)*52,12+Math.random()*18);
-}
-
-/* CENTRAL MACHINE */
-const machine=new THREE.Group();
-machine.position.set(0,ground(0,-70),-70);
-scene.add(machine);
-make(new THREE.CylinderGeometry(5,8,18,12),material(0x566f7c,.35,.8),0,9,0,machine);
-const machineRing=make(new THREE.TorusGeometry(9,.7,10,32),material(0x36d8ff,.25,.7,1.4),0,12,0,machine);
-machineRing.rotation.x=Math.PI/2;
-const machineLight=new THREE.PointLight(0x29dfff,5,40);
-machineLight.position.set(0,12,0);machine.add(machineLight);
-
-/* WATER */
-const water=make(new THREE.PlaneGeometry(85,65),new THREE.MeshPhysicalMaterial({color:0x247e9b,roughness:.18,metalness:.2,transparent:true,opacity:.85}),55,-.5,-35);
+const waterMat=new THREE.MeshStandardMaterial({
+ color:0x1a9dc5,transparent:true,opacity:.72,
+ metalness:.2,roughness:.25
+});
+const water=makeMesh(new THREE.PlaneGeometry(110,90),waterMat,65,-1,-42);
 water.rotation.x=-Math.PI/2;
 
-/* CORES */
-function addCore(x,z){
- const g=new THREE.Group();g.position.set(x,ground(x,z)+1.4,z);scene.add(g);
- make(new THREE.OctahedronGeometry(.8,1),new THREE.MeshStandardMaterial({color:0x6ceaff,emissive:0x168eb8,emissiveIntensity:1.5,metalness:.4,roughness:.15}),0,0,0,g);
- const light=new THREE.PointLight(0x3cdcff,2,9);g.add(light);
- cores.push({group:g,taken:false});
-}
-[[-15,-5],[12,-18],[28,32],[-38,25],[3,-75],[55,-48],[-85,-32],[75,44],[0,85],[-90,10],[40,75],[88,-5]].forEach(p=>addCore(...p));
+/* ---------------- ISLAND OBJECTS ---------------- */
 
-function addRing(x,z){
- const m=make(new THREE.TorusGeometry(.65,.13,8,20),new THREE.MeshStandardMaterial({color:0xffdf65,metalness:.8,roughness:.2,emissive:0xffb52e,emissiveIntensity:.6}),x,ground(x,z)+1.6,z);
- m.rotation.x=Math.PI/2;rings.push({mesh:m,taken:false});
-}
-for(let i=0;i<140;i++){
- const a=i/140*Math.PI*2,r=26+Math.sin(i*.8)*8;
- addRing(Math.cos(a)*r,Math.sin(a)*r);
+const solids=[];
+const trees=[];
+for(let i=0;i<260;i++){
+ const x=(Math.random()-.5)*440;
+ const z=(Math.random()-.5)*440;
+ if(Math.hypot(x,z)<18)continue;
+ if(x>35&&x<105&&z>-90&&z<-5)continue;
+ const y=ground(x,z);
+ const h=3+Math.random()*5;
+ const trunk=makeMesh(new THREE.CylinderGeometry(.35,.55,h*.45,7),materials.dark,x,y+h*.22,z);
+ const crown=makeMesh(new THREE.ConeGeometry(2+Math.random()*1.8,h,7),new THREE.MeshStandardMaterial({color:Math.random()>.5?0x245b48:0x326a55}),x,y+h*.8,z);
+ trees.push({trunk,crown,x,z});
 }
 
-/* RAILS */
-function addRail(points){
- const curve=new THREE.CatmullRomCurve3(points.map(p=>V(...p)));
- const tube=make(new THREE.TubeGeometry(curve,90,.18,7,false),material(0x62eaff,.2,.8,1),0,0,0);
- rails.push({curve,tube});
-}
-addRail([[-55,9,42],[-32,15,24],[-5,12,8],[20,17,-12],[48,10,-28]]);
-addRail([[15,7,80],[35,12,58],[55,16,35],[78,11,10],[100,8,-15]]);
-addRail([[-110,10,-70],[-85,16,-54],[-62,19,-35],[-40,14,-18],[-20,10,0]]);
-addRail([[90,12,85],[70,18,70],[50,22,55],[25,17,40],[5,12,30]]);
-
-/* SPRINGS */
-function addSpring(x,z){
- const g=new THREE.Group();g.position.set(x,ground(x,z),z);scene.add(g);
- make(new THREE.CylinderGeometry(1.2,1.2,.5,10),material(0x1a4c6c,.3,.7),0,.25,0,g);
- make(new THREE.CylinderGeometry(.7,.7,.5,10),material(0x55eaff,.2,.5,1.4),0,.7,0,g);
- springs.push({x,z});
-}
-[[-20,65],[45,50],[85,-55],[-90,70],[20,-100],[100,100]].forEach(p=>addSpring(...p));
-
-/* MOVING PLATFORMS */
-for(let i=0;i<5;i++){
- const x=-75+i*35,z=95;
- const m=make(new THREE.BoxGeometry(9,1,9),material(0x607e8e,.4,.6),x,ground(x,z)+8,z);
- platforms.push({mesh:m,x,z,phase:i*1.4});
+for(let i=0;i<75;i++){
+ const x=(Math.random()-.5)*450;
+ const z=(Math.random()-.5)*450;
+ if(Math.hypot(x,z)<16)continue;
+ const s=1+Math.random()*3;
+ const rock=makeMesh(new THREE.DodecahedronGeometry(s,0),materials.rock,x,ground(x,z)+s*.4,z);
+ rock.rotation.set(Math.random(),Math.random(),Math.random());
 }
 
-/* CHECKPOINTS */
-function addCheckpoint(x,z){
- const g=new THREE.Group();g.position.set(x,ground(x,z),z);scene.add(g);
- make(new THREE.TorusGeometry(2,.2,8,24),material(0x5ceaff,.2,.5,1.5),0,2,0,g);
- make(new THREE.CylinderGeometry(.25,.25,4,8),material(0x506a7d),0,0,0,g);
- checkpoints.push({x,z,group:g,active:false});
+function pillar(x,z,h=13){
+ const y=ground(x,z);
+ const base=box(x,y+h/2,z,3,h,3,materials.dark);
+ const ring=makeMesh(new THREE.TorusGeometry(2.3,.24,8,24),materials.cyan,x,y+h*.65,z);
+ ring.rotation.x=Math.PI/2;
+ sphere(x,y+h+1,z,1.2,materials.cyan);
+ solids.push({x,z,r:2.5});
 }
-addCheckpoint(0,0);
-addCheckpoint(55,45);
-addCheckpoint(-90,-50);
+for(const p of [[-45,-30],[45,-35],[-55,40],[55,45],[0,-90],[90,20],[-100,-80]])pillar(p[0],p[1],10+Math.random()*9);
 
-/* PLAYER */
-const player=new THREE.Group();scene.add(player);
-const suit=material(0x233e50,.5,.4),accent=material(0x39cfff,.3,.5,1),helmet=material(0x172c3e,.25,.6);
-make(new THREE.CapsuleGeometry(.42,.95,5,8),suit,0,1.1,0,player);
-make(new THREE.SphereGeometry(.38,12,10),helmet,0,2.05,0,player);
-make(new THREE.BoxGeometry(.48,.12,.12),accent,0,2.1,.34,player);
-const leftLeg=make(new THREE.CapsuleGeometry(.14,.55,4,6),suit,-.22,.35,0,player);
-const rightLeg=make(new THREE.CapsuleGeometry(.14,.55,4,6),suit,.22,.35,0,player);
-const leftArm=make(new THREE.CapsuleGeometry(.13,.5,4,6),suit,-.55,1.3,0,player);
-const rightArm=make(new THREE.CapsuleGeometry(.13,.5,4,6),suit,.55,1.3,0,player);
-player.position.set(0,ground(0,0),0);
-
-/* BOOST TRAIL */
-const trail=[];
-for(let i=0;i<7;i++){
- const m=make(new THREE.SphereGeometry(.22-i*.018,6,5),new THREE.MeshBasicMaterial({color:0x32dfff,transparent:true,opacity:.45}),0,0,0);
- trail.push(m);
+/* Central ancient machine */
+const machine=new THREE.Group();
+world.add(machine);
+const machineY=ground(0,-125);
+const base=makeMesh(new THREE.CylinderGeometry(12,15,5,12),materials.dark,0,machineY+2.5,-125,machine);
+const core=makeMesh(new THREE.SphereGeometry(5,20,16),materials.cyan,0,machineY+12,-125,machine);
+const ring1=makeMesh(new THREE.TorusGeometry(9,.55,10,48),materials.metal,0,machineY+12,-125,machine);
+const ring2=makeMesh(new THREE.TorusGeometry(12,.3,10,48),materials.cyan,0,machineY+12,-125,machine);
+ring1.rotation.x=Math.PI/2;
+ring2.rotation.y=.8;
+for(let i=0;i<8;i++){
+ const a=i*Math.PI/4;
+ box(Math.cos(a)*10,machineY+7,-125+Math.sin(a)*10,2,8,2,materials.dark,machine);
 }
 
-/* ROBOTS */
-function addEnemy(x,z){
- const g=new THREE.Group();scene.add(g);
- const shell=material(0x394a5c,.35,.8);
- make(new THREE.SphereGeometry(.8,10,8),shell,0,1,0,g);
- make(new THREE.SphereGeometry(.42,10,8),material(0x1c2d40,.2,.7),0,1.8,0,g);
- for(const s of [-1,1]){
-  make(new THREE.SphereGeometry(.13,8,6),new THREE.MeshBasicMaterial({color:0xff405b}),s*.2,1.85,.35,g);
-  make(new THREE.CylinderGeometry(.09,.13,.9,6),shell,s*.48,.45,0,g);
- }
- enemies.push({group:g,x,z,hp:3,alive:true,phase:Math.random()*6});
-}
-for(let i=0;i<14;i++){
- const x=(Math.random()-.5)*180,z=(Math.random()-.5)*180;
- if(Math.hypot(x,z)>22)addEnemy(x,z);
-}
+/* ---------------- COLLECTIBLES ---------------- */
 
-/* TITAN BOSS */
-function createBoss(){
- const g=new THREE.Group();
- scene.add(g);
- const armor=material(0x364b5d,.25,.85);
- const red=material(0xff394f,.2,.5,1.8);
- make(new THREE.BoxGeometry(6,8,4),armor,0,5,0,g);
- make(new THREE.SphereGeometry(2.2,12,10),armor,0,10,0,g);
- make(new THREE.BoxGeometry(2.5,.4,.3),red,0,10,.95,g);
- for(const s of [-1,1]){
-  make(new THREE.BoxGeometry(2,6,2),armor,s*4,5,0,g);
-  make(new THREE.BoxGeometry(1.5,1.5,2),red,s*4,7,.2,g);
-  make(new THREE.CylinderGeometry(.8,1,4,8),armor,s*1.8,0,0,g);
- }
- const light=new THREE.PointLight(0xff304c,4,30);
- light.position.set(0,10,0);g.add(light);
- return {group:g,hp:100,maxHp:100,phase:0,attackTimer:2,alive:true};
-}
-boss=createBoss();
-boss.group.position.set(0,ground(0,-125),-125);
-
-/* PROJECTILES */
-function fireShot(){
- if(energy<8)return;
- energy-=8;
- const dir=V(-Math.sin(yaw)*Math.cos(pitch),Math.sin(pitch),-Math.cos(yaw)*Math.cos(pitch)).normalize();
- const orb=make(new THREE.IcosahedronGeometry(.28,1),material(0x54eaff,.2,.3,2),player.position.x,player.position.y+1.5,player.position.z);
- shots.push({mesh:orb,vel:dir.multiplyScalar(60),life:2.5});
-}
-function homing(){
- if(homingTimer>0)return;
- let target=null,best=38;
- for(const e of enemies){
-  if(!e.alive)continue;
-  const d=player.position.distanceTo(e.group.position);
-  if(d<best){best=d;target=e;}
- }
- if(bossActive&&!bossDefeated){
-  const d=player.position.distanceTo(boss.group.position);
-  if(d<best){best=d;target=boss;}
- }
- if(!target){say('No target in range');return;}
- homingTarget=target;homingTimer=.35;onGround=false;velocityY=0;
- say('HOMING ATTACK!');
-}
-
-/* INPUT */
-document.addEventListener('keydown',e=>{
- keys[e.code]=true;
- if(e.code==='Escape'&&started&&!paused)pauseGame();
- if(e.code==='KeyQ'&&started&&!paused)homing();
- if(e.code==='KeyF'&&started&&!paused)airDash();
- if(e.code==='KeyE'&&started&&!paused)toggleRail();
-});
-document.addEventListener('keyup',e=>keys[e.code]=false);
-document.addEventListener('mousemove',e=>{
- if(document.pointerLockElement&&started&&!paused){
-  yaw-=e.movementX*.0022;
-  pitch=THREE.MathUtils.clamp(pitch-e.movementY*.0015,-.5,.3);
- }
-});
-renderer.domElement.addEventListener('click',()=>{
- if(started&&!paused&&!document.pointerLockElement)renderer.domElement.requestPointerLock?.();
-});
-document.addEventListener('mousedown',e=>{
- if(e.button===0&&started&&!paused&&document.pointerLockElement)fireShot();
-});
-
-function airDash(){
- if(dashTimer>0||boost<8)return;
- dashTimer=.65;boost-=8;
- player.position.addScaledVector(lastDirection,4);
- velocityY=0;
- burst(player.position,0x55ddff,12);
-}
-function toggleRail(){
- if(grinding){grinding=false;activeRail=null;velocityY=10;return;}
- let best=null,dist=8;
- for(const r of rails){
-  const pts=r.curve.getPoints(45);
-  for(let i=0;i<pts.length;i++){
-   const d=player.position.distanceTo(pts[i]);
-   if(d<dist){dist=d;best={rail:r,index:i/45};}
-  }
- }
- if(best){activeRail=best.rail;railProgress=best.index;grinding=true;velocityY=0;say('RAIL GRIND!');}
- else say('Move closer to a rail');
-}
-
-/* PLAYER MOVEMENT */
-const cameraGoal=V();
-function updatePlayer(dt){
- const p=player.position;
- const forward=V(-Math.sin(yaw),0,-Math.cos(yaw));
- const right=V(Math.cos(yaw),0,-Math.sin(yaw));
- const move=V();
- if(keys.KeyW||keys.ArrowUp)move.add(forward);
- if(keys.KeyS||keys.ArrowDown)move.sub(forward);
- if(keys.KeyD||keys.ArrowRight)move.add(right);
- if(keys.KeyA||keys.ArrowLeft)move.sub(right);
- if(move.lengthSq()>0)move.normalize();
-
- boosting=(keys.ShiftLeft||keys.ShiftRight)&&boost>0&&move.lengthSq()>0;
- const speed=boosting?95:20;
- if(boosting)boost=Math.max(0,boost-25*dt);
- else boost=Math.min(100,boost+20*dt);
- if(move.lengthSq()>0)lastDirection.copy(move);
-
- if(grinding&&activeRail){
-  railProgress+=dt*.55;
-  if(railProgress>=1){grinding=false;activeRail=null;velocityY=13;}
-  else{
-   const point=activeRail.curve.getPointAt(railProgress);
-   const tangent=activeRail.curve.getTangentAt(railProgress);
-   p.copy(point);p.y+=.8;
-   player.rotation.y=Math.atan2(tangent.x,tangent.z);
-  }
+const collectibles=[];
+function addCollectible(x,z,type){
+ const y=ground(x,z);
+ let obj;
+ if(type==="core"){
+  obj=makeMesh(new THREE.OctahedronGeometry(1.5),materials.cyan,x,y+2.2,z);
+  const halo=makeMesh(new THREE.TorusGeometry(2,.12,8,24),materials.white,x,y+2.2,z);
+  halo.rotation.x=Math.PI/2;
+  collectibles.push({obj,halo,type,x,z,taken:false});
  }else{
-  p.x+=move.x*speed*dt;
-  p.z+=move.z*speed*dt;
-  if(move.lengthSq()>0)player.rotation.y=Math.atan2(move.x,move.z);
-
-  if(keys.Space&&onGround){
-   velocityY=19;onGround=false;doubleJump=true;
-  }else if(keys.Space&&!onGround&&doubleJump){
-   velocityY=16;doubleJump=false;burst(p,0x70eaff,8);
-  }
-
-  velocityY-=26*dt;
-  p.y+=velocityY*dt;
-  const floor=ground(p.x,p.z);
-  if(p.y<floor){p.y=floor;velocityY=0;onGround=true;doubleJump=true;}
- }
-
- for(const s of solids){
-  const dx=p.x-s.x,dz=p.z-s.z,d=Math.hypot(dx,dz),min=s.r+.55;
-  if(d<min&&d>.01&&!grinding){p.x=s.x+dx/d*min;p.z=s.z+dz/d*min;}
- }
-
- if(homingTimer>0&&homingTarget?.alive){
-  homingTimer-=dt;
-  const target=homingTarget.group.position.clone().add(V(0,3,0));
-  const dir=target.clone().sub(p).normalize();
-  p.addScaledVector(dir,85*dt);
-  if(p.distanceTo(target)<2.5){
-   if(homingTarget===boss){
-    boss.hp=Math.max(0,boss.hp-12);
-    $('bossFill').style.width=boss.hp+'%';
-    if(boss.hp<=0){bossDefeated=true;bossActive=false;say('TITAN DEFEATED!');}
-   }else{
-    homingTarget.hp-=3;
-    if(homingTarget.hp<=0){homingTarget.alive=false;scene.remove(homingTarget.group);}
-   }
-   combo++;comboTimer=4;score+=100*combo;
-   $('combo').textContent=combo;
-   burst(target,0x68eaff,20);
-   homingTarget=null;homingTimer=0;velocityY=10;
-  }
- }else if(homingTimer>0){homingTimer=0;homingTarget=null;}
-
- for(const s of springs){
-  if(Math.hypot(p.x-s.x,p.z-s.z)<2.5&&p.y<ground(s.x,s.z)+3&&velocityY<=1){
-   velocityY=36;onGround=false;burst(p,0x61eaff,18);say('SUPER LAUNCH!');
-  }
- }
-
- // Checkpoints
- for(const c of checkpoints){
-  if(!c.active&&Math.hypot(p.x-c.x,p.z-c.z)<4){
-   c.active=true;checkpoint.set(c.x,ground(c.x,c.z)+1,c.z);
-   burst(p,0x5effff,22);say('CHECKPOINT ACTIVATED!');
-  }
- }
-
- // Moving platforms
- for(const pl of platforms){
-  pl.mesh.position.y=ground(pl.x,pl.z)+8+Math.sin(gameTime*1.5+pl.phase)*3;
-  if(Math.abs(p.x-pl.x)<5&&Math.abs(p.z-pl.z)<5&&Math.abs(p.y-pl.mesh.position.y)<2&&velocityY<=0){
-   p.y=pl.mesh.position.y+1;velocityY=0;onGround=true;
-  }
- }
-
- // Character animation
- const run=gameTime*(boosting?32:15);
- const moving=move.lengthSq()>0||grinding||homingTimer>0;
- leftLeg.rotation.x=moving?Math.sin(run)*.85:0;
- rightLeg.rotation.x=moving?-Math.sin(run)*.85:0;
- leftArm.rotation.x=moving?-Math.sin(run)*.6:0;
- rightArm.rotation.x=moving?Math.sin(run)*.6:0;
-
- // Boost trail
- for(let i=0;i<trail.length;i++){
-  const t=trail[i];t.visible=boosting;
-  const offset=lastDirection.clone().multiplyScalar(-(i+1)*.7);
-  t.position.set(p.x+offset.x,p.y+.9,p.z+offset.z);
- }
-
- const offset=V(Math.sin(yaw)*10,5+pitch*4,Math.cos(yaw)*10);
- cameraGoal.copy(p).add(offset);
- camera.position.lerp(cameraGoal,1-Math.pow(.0001,dt));
- camera.lookAt(p.x,p.y+1.4,p.z);
-
- $('speed').textContent=Math.round(boosting?speed*1.5:speed);
-
- if(p.y<-20){
-  p.copy(checkpoint);
-  health=Math.max(1,health-10);
-  say('RETURNED TO CHECKPOINT');
+  obj=makeMesh(new THREE.TorusGeometry(.75,.2,8,18),materials.gold,x,y+2,z);
+  obj.rotation.x=Math.PI/2;
+  collectibles.push({obj,type,x,z,taken:false});
  }
 }
 
-/* BOSS AND WORLD */
-function updateWorld(dt){
- gameTime+=dt;
+const coreSpots=[[-35,-20],[40,-60],[-65,55],[75,45],[10,-105]];
+for(const p of coreSpots)addCollectible(p[0],p[1],"core");
+for(let i=0;i<110;i++){
+ const x=(Math.random()-.5)*360;
+ const z=(Math.random()-.5)*360;
+ if(Math.hypot(x,z)<14)continue;
+ addCollectible(x,z,"ring");
+}
 
- for(const c of cores){
-  if(c.taken)continue;
-  c.group.rotation.y+=dt*1.5;
-  c.group.position.y=ground(c.group.position.x,c.group.position.z)+1.4+Math.sin(gameTime*3)*.2;
-  if(c.group.position.distanceTo(player.position)<2.5){
-   c.taken=true;scene.remove(c.group);coreCount++;
-   energy=Math.min(100,energy+15);
-   score+=250;burst(player.position,0x5eeaff,20);
-   $('cores').textContent=coreCount;
-   say('ENERGY CORE COLLECTED!');
+/* ---------------- RAILS AND SPRINGS ---------------- */
+
+const rails=[];
+function addRail(x1,z1,x2,z2){
+ const y1=ground(x1,z1)+3,y2=ground(x2,z2)+3;
+ const a=new THREE.Vector3(x1,y1,z1);
+ const b=new THREE.Vector3(x2,y2,z2);
+ const mid=a.clone().add(b).multiplyScalar(.5);
+ const length=a.distanceTo(b);
+ const rail=makeMesh(new THREE.CylinderGeometry(.25,.25,length,10),materials.cyan,mid.x,mid.y,mid.z);
+ rail.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),b.clone().sub(a).normalize());
+ rails.push({a,b,mesh:rail});
+}
+addRail(-60,-10,-20,-20);
+addRail(20,-45,70,-75);
+addRail(-40,55,20,85);
+addRail(70,10,105,35);
+
+const springs=[];
+function addSpring(x,z){
+ const y=ground(x,z);
+ const m=makeMesh(new THREE.CylinderGeometry(2,2,1,12),materials.gold,x,y+.5,z);
+ springs.push({x,z,mesh:m});
+}
+addSpring(25,25);
+addSpring(-55,-55);
+addSpring(80,-100);
+
+/* ---------------- PLAYER MODEL ---------------- */
+
+const playerGroup=new THREE.Group();
+world.add(playerGroup);
+
+const body=makeMesh(new THREE.CapsuleGeometry(.65,1.1,4,8),materials.white,0,1.4,0,playerGroup);
+const helmet=makeMesh(new THREE.SphereGeometry(.65,14,12),materials.metal,0,2.45,0,playerGroup);
+const visor=box(0,2.45,-.52,.8,.28,.12,materials.cyan,playerGroup);
+const backpack=box(0,1.4,.65,.8,1,.45,materials.dark,playerGroup);
+const legs=[];
+for(let i=0;i<2;i++){
+ legs.push(box(i===0?-.35:.35,.45,0,.3,.9,.35,materials.dark,playerGroup));
+}
+
+/* ---------------- ENEMIES ---------------- */
+
+const enemies=[];
+function makeEnemy(x,z){
+ const group=new THREE.Group();
+ world.add(group);
+ const y=ground(x,z);
+ makeMesh(new THREE.SphereGeometry(1.1,12,10),materials.red,0,1.5,0,group);
+ makeMesh(new THREE.BoxGeometry(1.6,.5,.8),materials.dark,0,1.7,-.7,group);
+ makeMesh(new THREE.SphereGeometry(.25,8,8),materials.cyan,0,1.8,-1.1,group);
+ for(let i=0;i<4;i++){
+  const a=i*Math.PI/2;
+  makeMesh(new THREE.CylinderGeometry(.12,.18,1.3,6),materials.metal,Math.cos(a)*.8,.5,Math.sin(a)*.8,group);
+ }
+ group.position.set(x,y,z);
+ enemies.push({group,x,z,hp:3,alive:true,fire:2+Math.random()*3,hitFlash:0});
+}
+for(let i=0;i<16;i++){
+ const x=(Math.random()-.5)*270;
+ const z=(Math.random()-.5)*270;
+ if(Math.hypot(x,z)<25)continue;
+ makeEnemy(x,z);
+}
+
+/* ---------------- BOSS ---------------- */
+
+const bossGroup=new THREE.Group();
+world.add(bossGroup);
+const bossY=ground(0,-125);
+makeMesh(new THREE.SphereGeometry(4.2,18,14),materials.dark,0,5,0,bossGroup);
+makeMesh(new THREE.BoxGeometry(7,2,2),materials.red,0,7,-2,bossGroup);
+makeMesh(new THREE.SphereGeometry(1.1,12,10),materials.cyan,0,5,-3,bossGroup);
+for(let i=0;i<4;i++){
+ const a=i*Math.PI/2;
+ makeMesh(new THREE.CylinderGeometry(.5,.8,5,8),materials.metal,Math.cos(a)*4,2,Math.sin(a)*4,bossGroup);
+}
+bossGroup.position.set(0,bossY,-125);
+bossGroup.visible=false;
+const boss={hp:100,maxHp:100,alive:true,fire:4,slam:7,phase:0};
+
+/* ---------------- PROJECTILES AND EFFECTS ---------------- */
+
+const shots=[];
+const enemyShots=[];
+const particles=[];
+
+function projectile(start,dir,owner="player",damage=1){
+ const mat=owner==="player"?materials.cyan:materials.red;
+ const mesh=makeMesh(new THREE.SphereGeometry(.32,8,8),mat,start.x,start.y,start.z);
+ const speed=owner==="player"?85:24;
+ const velocity=dir.clone().normalize().multiplyScalar(speed);
+ (owner==="player"?shots:enemyShots).push({mesh,velocity,life:3,damage});
+}
+
+function burst(x,y,z,color=0x29ddff,count=12){
+ for(let i=0;i<count;i++){
+  const m=makeMesh(new THREE.SphereGeometry(.12,6,6),new THREE.MeshBasicMaterial({color}),x,y,z);
+  particles.push({mesh:m,velocity:new THREE.Vector3((Math.random()-.5)*12,Math.random()*10,(Math.random()-.5)*12),life:.7});
+ }
+}
+
+/* ---------------- UI HELPERS ---------------- */
+
+const $=id=>document.getElementById(id);
+function showMessage(text){
+ $("message").textContent=text;
+ $("message").style.opacity=1;
+ messageTimer=2.5;
+}
+function updateHUD(){
+ $("healthFill").style.width=health+"%";
+ $("energy").textContent=Math.round(energy);
+ $("rings").textContent=rings;
+ $("score").textContent=score;
+ $("combo").textContent="x"+combo;
+ $("cores").textContent=cores;
+ $("coreFill").style.width=(cores/5*100)+"%";
+ $("speed").textContent=Math.round(player.speed*3.6)+" km/h";
+ $("bossFill").style.width=Math.max(0,boss.hp)+"%";
+ $("bossHealthText").textContent=Math.max(0,Math.ceil(boss.hp))+"% POWER";
+}
+function damagePlayer(amount){
+ if(invulnerable>0)return;
+ health=Math.max(0,health-amount);
+ invulnerable=1.1;
+ burst(player.position.x,player.position.y+1,player.position.z,0xff4655,8);
+ if(health<=0)respawn();
+ updateHUD();
+}
+function respawn(){
+ health=100;
+ energy=60;
+ player.position.copy(checkpoint);
+ player.velocity.set(0,0,0);
+ invulnerable=2;
+ showMessage("You were rescued and returned to "+checkpointName);
+}
+
+/* ---------------- MOVEMENT ---------------- */
+
+function forwardVector(){
+ return new THREE.Vector3(-Math.sin(yaw),0,-Math.cos(yaw)).normalize();
+}
+function rightVector(){
+ return new THREE.Vector3(Math.cos(yaw),0,-Math.sin(yaw)).normalize();
+}
+
+function updatePlayer(dt){
+ const forward=forwardVector();
+ const right=rightVector();
+ const input=new THREE.Vector3();
+ if(keys.KeyW)input.add(forward);
+ if(keys.KeyS)input.sub(forward);
+ if(keys.KeyD)input.add(right);
+ if(keys.KeyA)input.sub(right);
+ if(input.lengthSq()>0)input.normalize();
+
+ const boosting=keys.ShiftLeft||keys.ShiftRight;
+ const targetSpeed=boosting&&energy>0?43:19;
+ if(boosting&&energy>0){
+  energy=Math.max(0,energy-19*dt);
+  boost=Math.min(1,boost+dt*2.5);
+ }else{
+  energy=Math.min(100,energy+9*dt);
+  boost=Math.max(0,boost-dt*2);
+ }
+
+ const acceleration=boosting?38:26;
+ if(input.lengthSq()>0){
+  const desired=input.multiplyScalar(targetSpeed);
+  player.velocity.x=THREE.MathUtils.damp(player.velocity.x,desired.x,acceleration/10,dt);
+  player.velocity.z=THREE.MathUtils.damp(player.velocity.z,desired.z,acceleration/10,dt);
+  player.direction.set(player.velocity.x,0,player.velocity.z).normalize();
+ }else{
+  player.velocity.x*=Math.pow(.88,dt*60);
+  player.velocity.z*=Math.pow(.88,dt*60);
+ }
+
+ if(boosting&&input.lengthSq()>0&&Math.random()<dt*8){
+  burst(player.position.x,player.position.y+1,player.position.z,0x16dfff,1);
+ }
+
+ if(jumpPressed){
+  if(grounded){
+   player.velocity.y=17;
+   grounded=false;
+   canDoubleJump=true;
+  }else if(canDoubleJump){
+   player.velocity.y=15;
+   canDoubleJump=false;
+   burst(player.position.x,player.position.y,player.position.z,0x8a6dff,10);
+  }
+  jumpPressed=false;
+ }
+
+ if(dashTimer>0){
+  dashTimer-=dt;
+  player.velocity.x=player.direction.x*65;
+  player.velocity.z=player.direction.z*65;
+  player.velocity.y=Math.max(player.velocity.y,1);
+  if(Math.random()<dt*22)burst(player.position.x,player.position.y+1,player.position.z,0x9b73ff,1);
+ }
+
+ if(homingTimer>0){
+  homingTimer-=dt;
+  if(homingTarget){
+   const target=homingTarget.position;
+   const d=new THREE.Vector3(target.x-player.position.x,target.y-player.position.y,target.z-player.position.z);
+   if(d.length()>1){
+    d.normalize();
+    player.velocity.lerp(d.multiplyScalar(48),Math.min(1,dt*5));
+   }
+   if(player.position.distanceTo(target)<4){
+    if(homingTarget===bossGroup){
+     damageBoss(12);
+    }else{
+     const enemy=enemies.find(e=>e.group===homingTarget&&e.alive);
+     if(enemy)damageEnemy(enemy,2);
+    }
+    homingTarget=null;
+    homingTimer=0;
+   }
+  }
+ }
+ if(homingTimer<=0)homingTarget=null;
+
+ player.velocity.y-=34*dt;
+ player.position.addScaledVector(player.velocity,dt);
+
+ const floor=ground(player.position.x,player.position.z);
+ if(player.position.y<=floor){
+  player.position.y=floor;
+  player.velocity.y=0;
+  grounded=true;
+  canDoubleJump=true;
+ }else grounded=false;
+
+ /* Simple solid-object collision */
+ for(const s of solids){
+  const dx=player.position.x-s.x;
+  const dz=player.position.z-s.z;
+  const d=Math.hypot(dx,dz);
+  if(d<s.r+1){
+   const n=new THREE.Vector3(dx,0,dz).normalize();
+   player.position.x=s.x+n.x*(s.r+1);
+   player.position.z=s.z+n.z*(s.r+1);
   }
  }
 
- for(const r of rings){
-  if(r.taken)continue;
-  r.mesh.rotation.z+=dt*3;
-  if(r.mesh.position.distanceTo(player.position)<2){
-   r.taken=true;scene.remove(r.mesh);ringCount++;
-   boost=Math.min(100,boost+8);score+=10;
-   $('rings').textContent=ringCount;
+ /* Spring pads */
+ for(const s of springs){
+  if(Math.hypot(player.position.x-s.x,player.position.z-s.z)<3&&player.position.y<ground(s.x,s.z)+3){
+   player.velocity.y=26;
+   player.velocity.x+=forward.x*12;
+   player.velocity.z+=forward.z*12;
+   showMessage("SPRING BOOST!");
   }
  }
 
- for(const e of enemies){
-  if(!e.alive)continue;
-  const p=e.group.position;
-  const dx=player.position.x-e.x,dz=player.position.z-e.z,d=Math.hypot(dx,dz);
-  p.set(e.x,ground(e.x,e.z)+Math.sin(gameTime*3+e.phase)*.2,e.z);
-  e.group.rotation.y=Math.atan2(dx,dz);
-  if(d<22){e.x+=dx/(d||1)*dt*2.8;e.z+=dz/(d||1)*dt*2.8;}
-  if(d<2&&damageTimer<=0){
-   health=Math.max(0,health-8);damageTimer=1;
-   if(health<=0)respawn();
-   else say('ROBOT ATTACK!');
-  }
- }
-
- // Titan encounter
- if(coreCount>=5&&!bossActive&&!bossDefeated){
-  bossActive=true;$('bossUI').style.display='block';
-  say('TITAN GUARDIAN DETECTED!');
- }
- if(bossActive&&!bossDefeated){
-  const p=boss.group.position;
-  const dx=player.position.x-p.x,dz=player.position.z-p.z,d=Math.hypot(dx,dz);
-  boss.group.rotation.y=Math.atan2(dx,dz);
-  if(d>12){p.x+=dx/(d||1)*dt*3;p.z+=dz/(d||1)*dt*3;}
-  else if(damageTimer<=0){
-   health=Math.max(0,health-15);damageTimer=1.2;
-   burst(player.position,0xff455c,10);
-   if(health<=0)respawn();
-   else say('TITAN STRIKE!');
-  }
-  boss.group.position.y=ground(p.x,p.z)+Math.sin(gameTime*2)*.3;
-  boss.phase+=dt;
- }
-
- for(let i=shots.length-1;i>=0;i--){
-  const q=shots[i];q.mesh.position.addScaledVector(q.vel,dt);q.life-=dt;
-  let hit=false;
-  for(const e of enemies){
-   if(!e.alive)continue;
-   if(q.mesh.position.distanceTo(e.group.position.clone().add(V(0,1,0)))<1.5){
-    e.hp--;hit=true;burst(q.mesh.position,0x57eaff,10);
-    if(e.hp<=0){e.alive=false;scene.remove(e.group);score+=150;combo++;comboTimer=4;$('combo').textContent=combo;}
+ /* Rail grinding */
+ if(keys.KeyE&&!railActive){
+  for(const rail of rails){
+   const mid=rail.a.clone().add(rail.b).multiplyScalar(.5);
+   if(player.position.distanceTo(mid)<8){
+    railActive=true;
+    railTimer=2.8;
+    player.velocity.y=0;
+    player.velocity.x=(rail.b.x-rail.a.x)/railTimer;
+    player.velocity.z=(rail.b.z-rail.a.z)/railTimer;
+    player.position.y=Math.max(player.position.y,mid.y);
+    showMessage("RAIL GRIND!");
     break;
    }
   }
-  if(bossActive&&q.mesh.position.distanceTo(boss.group.position.clone().add(V(0,7,0)))<5){
-   boss.hp=Math.max(0,boss.hp-5);$('bossFill').style.width=boss.hp+'%';hit=true;
-   if(boss.hp<=0){bossDefeated=true;bossActive=false;say('TITAN DEFEATED!');}
+ }
+ if(railActive){
+  railTimer-=dt;
+  player.velocity.y=0;
+  if(railTimer<=0||!keys.KeyE){
+   railActive=false;
+   player.velocity.y=8;
+   showMessage("RAIL FINISH!");
   }
-  if(hit||q.life<=0){scene.remove(q.mesh);shots.splice(i,1);}
  }
 
- for(let i=particles.length-1;i>=0;i--){
-  const q=particles[i];q.mesh.position.addScaledVector(q.vel,dt);
-  q.vel.y-=8*dt;q.life-=dt;q.mesh.material.opacity=Math.max(0,q.life);
-  if(q.life<=0){scene.remove(q.mesh);particles.splice(i,1);}
- }
+ playerGroup.position.copy(player.position);
+ playerGroup.rotation.y=Math.atan2(-player.direction.x,-player.direction.z);
+ playerGroup.rotation.z=Math.sin(gameTime*12)*.035*Math.min(1,player.velocity.length()/20);
+ legs[0].rotation.x=Math.sin(gameTime*13)*.5;
+ legs[1].rotation.x=-Math.sin(gameTime*13)*.5;
 
- water.position.y=ground(55,-35)-.5+Math.sin(gameTime)*.08;
- machineRing.rotation.z+=dt*.5;
- machineLight.intensity=4+Math.sin(gameTime*2)*1.5;
-
- damageTimer=Math.max(0,damageTimer-dt);
- dashTimer=Math.max(0,dashTimer-dt);
- energy=Math.min(100,energy+4*dt);
- comboTimer-=dt;
- if(comboTimer<=0){combo=0;$('combo').textContent=0;}
-
- if(toastTimer>0){toastTimer-=dt;if(toastTimer<=0)$('toast').style.opacity=0;}
-
- $('hp').style.width=health+'%';
- $('energy').style.width=energy+'%';
- $('boost').style.width=boost+'%';
- $('score').textContent=score;
-
- if(bossDefeated){
-  $('quest').innerHTML='<strong>ISLAND CHAMPION</strong>The Titan has been defeated. Explore the island!';
- }else if(coreCount>=5){
-  $('quest').innerHTML='<strong>TITAN ENCOUNTER</strong>Defeat the giant mechanical guardian in the northern valley!';
- }else{
-  $('quest').innerHTML='<strong>ISLAND EXPLORATION</strong>Find energy cores: '+coreCount+'/5';
- }
-
- let near=false;
- for(const r of rails){
-  if(r.curve.getPoints(20).some(p=>p.distanceTo(player.position)<5)){near=true;break;}
- }
- $('hint').style.display=near?'block':'none';
- $('hint').textContent=grinding?'Press E to jump off':'Press E to grind the nearby rail';
+ player.speed=Math.hypot(player.velocity.x,player.velocity.z);
 }
 
-function respawn(){
- health=100;player.position.copy(checkpoint);
- velocityY=0;onGround=true;damageTimer=1;
- say('RESPAWNED AT CHECKPOINT');
+/* ---------------- COMBAT ---------------- */
+
+let homingTarget=null;
+
+function findHomingTarget(){
+ let best=null,bestDist=65;
+ for(const e of enemies){
+  if(!e.alive)continue;
+  const d=player.position.distanceTo(e.group.position);
+  if(d<bestDist){best=e.group;bestDist=d;}
+ }
+ if(bossActive&&!bossDefeated){
+  const d=player.position.distanceTo(bossGroup.position);
+  if(d<bestDist){best=bossGroup;bestDist=d;}
+ }
+ return best;
 }
 
-/* LOOP */
-function animate(){
+function homingAttack(){
  if(!started||paused)return;
+ const target=findHomingTarget();
+ if(!target){showMessage("No target in range");return;}
+ homingTarget=target;
+ homingTimer=.8;
+ showMessage("HOMING LOCK!");
+}
+
+function fireShot(){
+ if(!started||paused||energy<5)return;
+ energy-=5;
+ const dir=forwardVector();
+ const start=player.position.clone().add(new THREE.Vector3(0,1.5,0)).add(dir.clone().multiplyScalar(1.5));
+ projectile(start,dir,"player",1);
+ updateHUD();
+}
+
+function damageEnemy(enemy,damage){
+ if(!enemy.alive)return;
+ enemy.hp-=damage;
+ burst(enemy.group.position.x,enemy.group.position.y+1,enemy.group.position.z,0xff4655,10);
+ combo=Math.min(20,combo+1);
+ comboTimer=4;
+ score+=100*combo;
+ if(enemy.hp<=0){
+  enemy.alive=false;
+  world.remove(enemy.group);
+  score+=250;
+  showMessage("ROBOT DESTROYED! COMBO x"+combo);
+ }
+ updateHUD();
+}
+
+function damageBoss(amount){
+ if(!bossActive||bossDefeated||boss.phase===1)return;
+ boss.hp=Math.max(0,boss.hp-amount);
+ burst(bossGroup.position.x,bossGroup.position.y+5,bossGroup.position.z,0x33ddff,15);
+ score+=150;
+ if(boss.hp<=0){
+  bossDefeated=true;
+  bossGroup.visible=false;
+  $("questText").textContent="Titan Guardian defeated! The island is free.";
+  $("warning").style.display="none";
+  $("bossPanel").style.display="none";
+  showMessage("TITAN GUARDIAN DEFEATED! ISLAND RESTORED!");
+  score+=5000;
+ }
+ updateHUD();
+}
+
+/* ---------------- BOSS ATTACKS ---------------- */
+
+function bossUpdate(dt){
+ if(!bossActive||bossDefeated)return;
+
+ bossGroup.visible=true;
+ bossGroup.position.y=ground(0,-125)+Math.sin(gameTime*2)*.5;
+
+ const distance=player.position.distanceTo(bossGroup.position);
+ bossAttackTimer-=dt;
+
+ if(boss.phase===1){
+  boss.slam-=dt;
+  if(boss.slam<=0){
+   boss.phase=0;
+   $("warning").style.display="none";
+   const d=player.position.distanceTo(bossGroup.position);
+   if(d<25)damagePlayer(22);
+   burst(bossGroup.position.x,bossGroup.position.y+1,bossGroup.position.z,0xff5533,35);
+   boss.slam=8;
+  }
+ }
+
+ if(boss.phase===0&&bossAttackTimer<=0){
+  if(distance<42){
+   boss.phase=1;
+   $("warning").style.display="block";
+   bossAttackTimer=8;
+   showMessage("DODGE THE TITAN'S ATTACK!");
+   setTimeout(()=>{},1);
+   boss.slam=1.25;
+  }else{
+   bossAttackTimer=2;
+  }
+ }
+
+ boss.fire-=dt;
+ if(boss.fire<=0&&distance<100){
+  const direction=player.position.clone().sub(bossGroup.position).normalize();
+  const start=bossGroup.position.clone().add(new THREE.Vector3(0,5,0));
+  projectile(start,direction,"enemy",12);
+  boss.fire=2.5;
+ }
+}
+
+/* ---------------- WORLD UPDATE ---------------- */
+
+function updateCollectibles(dt){
+ for(const c of collectibles){
+  if(c.taken)continue;
+  c.obj.rotation.y+=dt*2;
+  c.obj.position.y=ground(c.x,c.z)+2.2+Math.sin(gameTime*2+c.x)*.35;
+  if(c.halo){
+   c.halo.position.y=c.obj.position.y;
+   c.halo.rotation.z+=dt;
+  }
+  const d=player.position.distanceTo(c.obj.position);
+  if(d<3){
+   c.taken=true;
+   world.remove(c.obj);
+   if(c.halo)world.remove(c.halo);
+   if(c.type==="core"){
+    cores++;
+    score+=1000;
+    showMessage("ENERGY CORE FOUND! "+cores+"/5");
+    if(cores>=5&&!bossActive){
+     bossActive=true;
+     $("bossPanel").style.display="block";
+     $("questText").textContent="Defeat the Titan Guardian at the ancient machine.";
+     showMessage("THE TITAN GUARDIAN HAS AWAKENED!");
+    }
+   }else{
+    rings++;
+    score+=50*combo;
+   }
+   updateHUD();
+  }
+ }
+}
+
+function updateEnemies(dt){
+ for(const e of enemies){
+  if(!e.alive)continue;
+  const p=e.group.position;
+  const d=player.position.distanceTo(p);
+  e.group.rotation.y+=dt*.5;
+
+  if(d<38){
+   const dir=player.position.clone().sub(p).normalize();
+   p.x+=dir.x*dt*2.5;
+   p.z+=dir.z*dt*2.5;
+  }
+  e.fire-=dt;
+  if(e.fire<=0&&d<55){
+   const dir=player.position.clone().sub(p).normalize();
+   projectile(p.clone().add(new THREE.Vector3(0,2,0)),dir,"enemy",8);
+   e.fire=3+Math.random()*2;
+  }
+  if(d<2.5&&invulnerable<=0)damagePlayer(10);
+ }
+}
+
+function updateProjectiles(dt){
+ for(const list of [shots,enemyShots]){
+  for(let i=list.length-1;i>=0;i--){
+   const s=list[i];
+   s.life-=dt;
+   s.mesh.position.addScaledVector(s.velocity,dt);
+   let remove=s.life<=0;
+
+   if(list===shots){
+    for(const e of enemies){
+     if(e.alive&&s.mesh.position.distanceTo(e.group.position.clone().add(new THREE.Vector3(0,1,0)))<2){
+      damageEnemy(e,s.damage);
+      remove=true;break;
+     }
+    }
+    if(!remove&&bossActive&&!bossDefeated&&s.mesh.position.distanceTo(bossGroup.position.clone().add(new THREE.Vector3(0,5,0)))<6){
+     if(boss.phase===1)damageBoss(8);
+     else showMessage("The Titan is armored! Attack after its slam.");
+     remove=true;
+    }
+   }else{
+    if(s.mesh.position.distanceTo(player.position.clone().add(new THREE.Vector3(0,1,0)))<2){
+     damagePlayer(s.damage);
+     remove=true;
+    }
+   }
+   if(remove){
+    world.remove(s.mesh);
+    list.splice(i,1);
+   }
+  }
+ }
+}
+
+function updateParticles(dt){
+ for(let i=particles.length-1;i>=0;i--){
+  const p=particles[i];
+  p.life-=dt;
+  p.mesh.position.addScaledVector(p.velocity,dt);
+  p.velocity.y-=15*dt;
+  p.mesh.scale.multiplyScalar(.96);
+  if(p.life<=0){
+   world.remove(p.mesh);
+   particles.splice(i,1);
+  }
+ }
+}
+
+function updateCheckpoints(){
+ const locations=[
+  {x:0,z:0,name:"Island Entrance"},
+  {x:55,z:30,name:"Eastern Ruins"},
+  {x:-55,z:40,name:"Western Forest"},
+  {x:0,z:-105,name:"Titan Sanctuary"}
+ ];
+ for(const cp of locations){
+  if(Math.hypot(player.position.x-cp.x,player.position.z-cp.z)<6&&checkpointName!==cp.name){
+   checkpoint.set(cp.x,ground(cp.x,cp.z),cp.z);
+   checkpointName=cp.name;
+   $("checkpointText").textContent="Checkpoint: "+cp.name;
+   showMessage("CHECKPOINT ACTIVATED: "+cp.name);
+  }
+ }
+}
+
+/* ---------------- CAMERA ---------------- */
+
+function updateCamera(dt){
+ const target=player.position.clone().add(new THREE.Vector3(0,2.2,0));
+ const distance=boost>0.2?10:8;
+ const offset=new THREE.Vector3(
+  Math.sin(yaw)*distance*Math.cos(pitch),
+  3.5-pitch*3,
+  Math.cos(yaw)*distance*Math.cos(pitch)
+ );
+ const desired=target.clone().add(offset);
+ camera.position.lerp(desired,1-Math.pow(.001,dt));
+ camera.lookAt(target);
+ camera.fov=THREE.MathUtils.damp(camera.fov,boost>.2?91:75,4,dt);
+ camera.updateProjectionMatrix();
+}
+
+/* ---------------- GAME LOOP ---------------- */
+
+function update(dt){
+ gameTime+=dt;
+ if(invulnerable>0)invulnerable-=dt;
+ if(comboTimer>0)comboTimer-=dt;
+ else combo=1;
+ if(messageTimer>0){
+  messageTimer-=dt;
+  if(messageTimer<=0)$("message").style.opacity=0;
+ }
+
+ updatePlayer(dt);
+ updateCollectibles(dt);
+ updateEnemies(dt);
+ updateProjectiles(dt);
+ updateParticles(dt);
+ updateCheckpoints();
+ bossUpdate(dt);
+ updateCamera(dt);
+
+ ring1.rotation.y+=dt*.5;
+ ring2.rotation.x+=dt*.7;
+ core.rotation.y+=dt;
+ water.position.y=-1+Math.sin(gameTime)*.12;
+
+ updateHUD();
+}
+
+function animate(){
  requestAnimationFrame(animate);
  const dt=Math.min(clock.getDelta(),.035);
- updatePlayer(dt);
- updateWorld(dt);
+ if(started&&!paused)update(dt);
  renderer.render(scene,camera);
 }
-function start(){
- if(started)return;
+
+/* ---------------- INPUT ---------------- */
+
+window.addEventListener("keydown",e=>{
+ if(["Space","ArrowUp","ArrowDown","ArrowLeft","ArrowRight"].includes(e.code))e.preventDefault();
+ if(e.code==="Escape"){
+  if(started&&!paused)pauseGame();
+  else if(paused)resumeGame();
+  return;
+ }
+ if(!keys[e.code]&&e.code==="Space")jumpPressed=true;
+ keys[e.code]=true;
+
+ if(e.code==="KeyF"&&started&&!paused&&dashTimer<=0){
+  dashTimer=.22;
+  const f=forwardVector();
+  player.direction.copy(f);
+  player.velocity.x=f.x*65;
+  player.velocity.z=f.z*65;
+  showMessage("AIR DASH!");
+ }
+ if(e.code==="KeyQ"&&started&&!paused)homingAttack();
+});
+window.addEventListener("keyup",e=>keys[e.code]=false);
+
+renderer.domElement.addEventListener("click",()=>{
+ if(started&&!paused){
+  if(document.pointerLockElement!==renderer.domElement)renderer.domElement.requestPointerLock?.();
+  fireShot();
+ }
+});
+window.addEventListener("mousedown",e=>{
+ if(e.button===0)mouseDown=true;
+});
+window.addEventListener("mouseup",()=>mouseDown=false);
+window.addEventListener("mousemove",e=>{
+ if(document.pointerLockElement===renderer.domElement&&started&&!paused){
+  yaw-=e.movementX*.0025;
+  pitch=Math.max(-.65,Math.min(.45,pitch-e.movementY*.002));
+ }
+});
+
+$("startBtn").onclick=()=>{
+ $("menu").style.display="none";
  started=true;
- $('menu').style.display='none';
- $('hud').style.display='block';
+ paused=false;
  clock.getDelta();
  renderer.domElement.requestPointerLock?.();
- animate();
- say('EXTREME VELOCITY!');
-}
-function pause(){
- paused=true;$('pause').style.display='flex';
+ showMessage("Find the five energy cores!");
+};
+$("resumeBtn").onclick=resumeGame;
+
+function pauseGame(){
+ paused=true;
+ $("pause").style.display="flex";
  document.exitPointerLock?.();
 }
-$('start').onclick=start;
-$('resume').onclick=()=>{
- paused=false;$('pause').style.display='none';
- clock.getDelta();
+function resumeGame(){
+ paused=false;
+ $("pause").style.display="none";
  renderer.domElement.requestPointerLock?.();
- animate();
-};
+ clock.getDelta();
+}
 
-window.addEventListener('resize',()=>{
+window.addEventListener("resize",()=>{
  camera.aspect=innerWidth/innerHeight;
  camera.updateProjectionMatrix();
  renderer.setSize(innerWidth,innerHeight);
- renderer.setPixelRatio(Math.min(devicePixelRatio,1.25));
 });
-function showError(e){
- $('menu').style.display='none';
- $('error').style.display='flex';
- $('errorText').textContent=String(e?.stack||e);
-}
-window.addEventListener('error',e=>showError(e.error||e.message));
-window.addEventListener('unhandledrejection',e=>showError(e.reason));
 
-renderer.render(scene,camera);
+player.position.set(0,ground(0,0),0);
+playerGroup.position.copy(player.position);
+updateHUD();
+animate();
 </script>
 </body>
 </html>
-
