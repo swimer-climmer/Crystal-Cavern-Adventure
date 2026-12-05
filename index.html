@@ -4,13 +4,13 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Crystal Cavern Adventure 10.0</title>
+<title>Crystal Cavern Adventure 10.1</title>
 <style>
 *{box-sizing:border-box}
 body{margin:0;overflow:hidden;background:#07111b;font-family:Arial,sans-serif;color:white}
 canvas{display:block}
 #hud{position:fixed;inset:0;pointer-events:none}
-.panel{background:rgba(4,13,24,.78);border:1px solid rgba(110,220,255,.3);border-radius:10px;padding:12px;backdrop-filter:blur(5px)}
+.panel{background:rgba(4,13,24,.8);border:1px solid rgba(110,220,255,.3);border-radius:10px;padding:12px}
 #stats{position:absolute;top:15px;left:15px;min-width:190px}
 #quest{position:absolute;top:15px;right:15px;width:235px}
 #bossPanel{position:absolute;top:115px;left:50%;transform:translateX(-50%);width:min(430px,85vw);display:none;text-align:center}
@@ -22,12 +22,12 @@ canvas{display:block}
 #message{position:absolute;bottom:100px;left:50%;transform:translateX(-50%);background:#071827dd;padding:12px 22px;border-radius:9px;text-align:center;opacity:0;transition:opacity .2s}
 #controls{position:absolute;bottom:15px;left:15px;font-size:12px;line-height:1.6;color:#d5e8f5}
 #speed{font-size:21px;font-weight:bold;color:#4ce6ff}
-#menu{position:fixed;inset:0;background:radial-gradient(circle at center,#173b50,#06101b 70%);display:flex;align-items:center;justify-content:center;z-index:5;text-align:center}
+#menu,#pause{position:fixed;inset:0;background:radial-gradient(circle at center,#173b50,#06101b 70%);display:flex;align-items:center;justify-content:center;z-index:5;text-align:center}
+#pause{background:#020914dd;display:none;z-index:4}
 #menuBox{max-width:620px;padding:28px}
 h1{font-size:clamp(35px,7vw,65px);margin:0 0 10px;color:#67e8ff;text-shadow:0 0 22px #00bfff}
 button{background:linear-gradient(90deg,#087caa,#5145c8);border:0;color:white;padding:14px 28px;border-radius:8px;font-size:18px;font-weight:bold;cursor:pointer}
 button:hover{filter:brightness(1.25)}
-#pause{position:fixed;inset:0;background:#020914dd;display:none;align-items:center;justify-content:center;z-index:4;text-align:center}
 .small{font-size:13px;color:#a9c6d9}
 </style>
 </head>
@@ -36,11 +36,11 @@ button:hover{filter:brightness(1.25)}
 <div id="menu">
  <div id="menuBox">
   <h1>CRYSTAL CAVERN</h1>
-  <h2>10.0 — TITAN RISING</h2>
+  <h2>10.1 — TOMATO TROUBLE</h2>
   <p>Explore a mysterious island of ancient machines. Collect energy cores, defeat robotic enemies, and awaken the Titan Guardian.</p>
-  <p class="small">A futuristic open-world action adventure</p>
+  <p class="small">Watch out! The robots are throwing tomatoes. They're harmless, but annoying!</p>
   <button id="startBtn">START ADVENTURE</button>
-  <p class="small">WASD move · Mouse look · Shift boost · Space jump · F air dash · Q homing attack · E grind · Click energy shot</p>
+  <p class="small">WASD move · Mouse look · Shift boost · Space jump · F air dash · Q homing · E grind · Click energy shot</p>
  </div>
 </div>
 
@@ -97,43 +97,35 @@ button:hover{filter:brightness(1.25)}
 <script type="module">
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
 
-/* ---------------- SETUP ---------------- */
+/* SETUP */
 
-const scene = new THREE.Scene();
-scene.background = new THREE.Color(0x79b9d0);
-scene.fog = new THREE.Fog(0x79b9d0,90,330);
+const scene=new THREE.Scene();
+scene.background=new THREE.Color(0x79b9d0);
+scene.fog=new THREE.Fog(0x79b9d0,90,330);
 
-const camera = new THREE.PerspectiveCamera(75,innerWidth/innerHeight,.1,700);
-const renderer = new THREE.WebGLRenderer({antialias:true,powerPreference:"high-performance"});
+const camera=new THREE.PerspectiveCamera(75,innerWidth/innerHeight,.1,700);
+const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:"high-performance"});
 renderer.setSize(innerWidth,innerHeight);
 renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));
 renderer.shadowMap.enabled=false;
 document.body.appendChild(renderer.domElement);
 
 scene.add(new THREE.HemisphereLight(0xc9f4ff,0x34422d,2));
-const sun = new THREE.DirectionalLight(0xffffff,2.1);
+const sun=new THREE.DirectionalLight(0xffffff,2.1);
 sun.position.set(-80,140,80);
 scene.add(sun);
 
-const clock = new THREE.Clock();
-const keys = {};
+const clock=new THREE.Clock();
+const keys={};
 let started=false,paused=false;
-let mouseDown=false;
 let yaw=0,pitch=-.12;
 let health=100,energy=100,rings=0,score=0,cores=0;
-let combo=1,comboTimer=0;
-let boost=0,dashTimer=0,homingTimer=0;
-let jumpPressed=false;
-let canDoubleJump=true;
-let grounded=false;
+let combo=1,comboTimer=0,boost=0,dashTimer=0,homingTimer=0;
+let jumpPressed=false,canDoubleJump=true,grounded=false;
 let railActive=false,railTimer=0;
 let bossActive=false,bossDefeated=false;
-let bossWarning=false,bossAttackTimer=5;
-let checkpoint=new THREE.Vector3(0,0,0);
-let checkpointName="Island Entrance";
-let invulnerable=0;
-let messageTimer=0;
-let gameTime=0;
+let invulnerable=0,messageTimer=0,gameTime=0;
+let homingTarget=null;
 
 const player={
  position:new THREE.Vector3(0,0,0),
@@ -142,7 +134,7 @@ const player={
  speed:0
 };
 
-const world = new THREE.Group();
+const world=new THREE.Group();
 scene.add(world);
 
 const materials={
@@ -168,24 +160,21 @@ function makeMesh(geo,mat,x,y,z,parent=world){
  parent.add(m);
  return m;
 }
-
 function box(x,y,z,sx,sy,sz,mat,parent=world){
  return makeMesh(new THREE.BoxGeometry(sx,sy,sz),mat,x,y,z,parent);
 }
-
 function sphere(x,y,z,r,mat,parent=world){
  return makeMesh(new THREE.SphereGeometry(r,12,10),mat,x,y,z,parent);
 }
 
-/* ---------------- TERRAIN ---------------- */
+/* TERRAIN */
 
 const terrainGeo=new THREE.PlaneGeometry(500,500,100,100);
 terrainGeo.rotateX(-Math.PI/2);
 const pos=terrainGeo.attributes.position;
 const colors=[];
 for(let i=0;i<pos.count;i++){
- const x=pos.getX(i),z=pos.getZ(i);
- const y=ground(x,z);
+ const x=pos.getX(i),z=pos.getZ(i),y=ground(x,z);
  pos.setY(i,y);
  const c=new THREE.Color();
  if(y>5)c.setHex(0x747c80);
@@ -198,34 +187,29 @@ terrainGeo.computeVertexNormals();
 const terrain=makeMesh(terrainGeo,new THREE.MeshStandardMaterial({vertexColors:true,roughness:1}),0,0,0);
 terrain.frustumCulled=false;
 
-/* ---------------- WATER ---------------- */
+/* WATER */
 
 const waterMat=new THREE.MeshStandardMaterial({
- color:0x1a9dc5,transparent:true,opacity:.72,
- metalness:.2,roughness:.25
+ color:0x1a9dc5,transparent:true,opacity:.72,metalness:.2,roughness:.25
 });
 const water=makeMesh(new THREE.PlaneGeometry(110,90),waterMat,65,-1,-42);
 water.rotation.x=-Math.PI/2;
 
-/* ---------------- ISLAND OBJECTS ---------------- */
+/* FOREST AND ROCKS */
 
 const solids=[];
-const trees=[];
 for(let i=0;i<260;i++){
  const x=(Math.random()-.5)*440;
  const z=(Math.random()-.5)*440;
  if(Math.hypot(x,z)<18)continue;
  if(x>35&&x<105&&z>-90&&z<-5)continue;
- const y=ground(x,z);
- const h=3+Math.random()*5;
- const trunk=makeMesh(new THREE.CylinderGeometry(.35,.55,h*.45,7),materials.dark,x,y+h*.22,z);
- const crown=makeMesh(new THREE.ConeGeometry(2+Math.random()*1.8,h,7),new THREE.MeshStandardMaterial({color:Math.random()>.5?0x245b48:0x326a55}),x,y+h*.8,z);
- trees.push({trunk,crown,x,z});
+ const y=ground(x,z),h=3+Math.random()*5;
+ makeMesh(new THREE.CylinderGeometry(.35,.55,h*.45,7),materials.dark,x,y+h*.22,z);
+ makeMesh(new THREE.ConeGeometry(2+Math.random()*1.8,h,7),
+  new THREE.MeshStandardMaterial({color:Math.random()>.5?0x245b48:0x326a55}),x,y+h*.8,z);
 }
-
 for(let i=0;i<75;i++){
- const x=(Math.random()-.5)*450;
- const z=(Math.random()-.5)*450;
+ const x=(Math.random()-.5)*450,z=(Math.random()-.5)*450;
  if(Math.hypot(x,z)<16)continue;
  const s=1+Math.random()*3;
  const rock=makeMesh(new THREE.DodecahedronGeometry(s,0),materials.rock,x,ground(x,z)+s*.4,z);
@@ -234,19 +218,21 @@ for(let i=0;i<75;i++){
 
 function pillar(x,z,h=13){
  const y=ground(x,z);
- const base=box(x,y+h/2,z,3,h,3,materials.dark);
+ box(x,y+h/2,z,3,h,3,materials.dark);
  const ring=makeMesh(new THREE.TorusGeometry(2.3,.24,8,24),materials.cyan,x,y+h*.65,z);
  ring.rotation.x=Math.PI/2;
  sphere(x,y+h+1,z,1.2,materials.cyan);
  solids.push({x,z,r:2.5});
 }
-for(const p of [[-45,-30],[45,-35],[-55,40],[55,45],[0,-90],[90,20],[-100,-80]])pillar(p[0],p[1],10+Math.random()*9);
+for(const p of [[-45,-30],[45,-35],[-55,40],[55,45],[0,-90],[90,20],[-100,-80]])
+ pillar(p[0],p[1],10+Math.random()*9);
 
-/* Central ancient machine */
+/* CENTRAL MACHINE */
+
 const machine=new THREE.Group();
 world.add(machine);
 const machineY=ground(0,-125);
-const base=makeMesh(new THREE.CylinderGeometry(12,15,5,12),materials.dark,0,machineY+2.5,-125,machine);
+makeMesh(new THREE.CylinderGeometry(12,15,5,12),materials.dark,0,machineY+2.5,-125,machine);
 const core=makeMesh(new THREE.SphereGeometry(5,20,16),materials.cyan,0,machineY+12,-125,machine);
 const ring1=makeMesh(new THREE.TorusGeometry(9,.55,10,48),materials.metal,0,machineY+12,-125,machine);
 const ring2=makeMesh(new THREE.TorusGeometry(12,.3,10,48),materials.cyan,0,machineY+12,-125,machine);
@@ -257,40 +243,36 @@ for(let i=0;i<8;i++){
  box(Math.cos(a)*10,machineY+7,-125+Math.sin(a)*10,2,8,2,materials.dark,machine);
 }
 
-/* ---------------- COLLECTIBLES ---------------- */
+/* COLLECTIBLES */
 
 const collectibles=[];
 function addCollectible(x,z,type){
  const y=ground(x,z);
- let obj;
+ let obj,halo=null;
  if(type==="core"){
   obj=makeMesh(new THREE.OctahedronGeometry(1.5),materials.cyan,x,y+2.2,z);
-  const halo=makeMesh(new THREE.TorusGeometry(2,.12,8,24),materials.white,x,y+2.2,z);
+  halo=makeMesh(new THREE.TorusGeometry(2,.12,8,24),materials.white,x,y+2.2,z);
   halo.rotation.x=Math.PI/2;
-  collectibles.push({obj,halo,type,x,z,taken:false});
  }else{
   obj=makeMesh(new THREE.TorusGeometry(.75,.2,8,18),materials.gold,x,y+2,z);
   obj.rotation.x=Math.PI/2;
-  collectibles.push({obj,type,x,z,taken:false});
  }
+ collectibles.push({obj,halo,type,x,z,taken:false});
 }
-
-const coreSpots=[[-35,-20],[40,-60],[-65,55],[75,45],[10,-105]];
-for(const p of coreSpots)addCollectible(p[0],p[1],"core");
+for(const p of [[-35,-20],[40,-60],[-65,55],[75,45],[10,-105]])
+ addCollectible(p[0],p[1],"core");
 for(let i=0;i<110;i++){
- const x=(Math.random()-.5)*360;
- const z=(Math.random()-.5)*360;
+ const x=(Math.random()-.5)*360,z=(Math.random()-.5)*360;
  if(Math.hypot(x,z)<14)continue;
  addCollectible(x,z,"ring");
 }
 
-/* ---------------- RAILS AND SPRINGS ---------------- */
+/* RAILS AND SPRINGS */
 
 const rails=[];
 function addRail(x1,z1,x2,z2){
- const y1=ground(x1,z1)+3,y2=ground(x2,z2)+3;
- const a=new THREE.Vector3(x1,y1,z1);
- const b=new THREE.Vector3(x2,y2,z2);
+ const a=new THREE.Vector3(x1,ground(x1,z1)+3,z1);
+ const b=new THREE.Vector3(x2,ground(x2,z2)+3,z2);
  const mid=a.clone().add(b).multiplyScalar(.5);
  const length=a.distanceTo(b);
  const rail=makeMesh(new THREE.CylinderGeometry(.25,.25,length,10),materials.cyan,mid.x,mid.y,mid.z);
@@ -312,45 +294,42 @@ addSpring(25,25);
 addSpring(-55,-55);
 addSpring(80,-100);
 
-/* ---------------- PLAYER MODEL ---------------- */
+/* PLAYER */
 
 const playerGroup=new THREE.Group();
 world.add(playerGroup);
-
-const body=makeMesh(new THREE.CapsuleGeometry(.65,1.1,4,8),materials.white,0,1.4,0,playerGroup);
-const helmet=makeMesh(new THREE.SphereGeometry(.65,14,12),materials.metal,0,2.45,0,playerGroup);
-const visor=box(0,2.45,-.52,.8,.28,.12,materials.cyan,playerGroup);
-const backpack=box(0,1.4,.65,.8,1,.45,materials.dark,playerGroup);
+makeMesh(new THREE.CapsuleGeometry(.65,1.1,4,8),materials.white,0,1.4,0,playerGroup);
+makeMesh(new THREE.SphereGeometry(.65,14,12),materials.metal,0,2.45,0,playerGroup);
+box(0,2.45,-.52,.8,.28,.12,materials.cyan,playerGroup);
+box(0,1.4,.65,.8,1,.45,materials.dark,playerGroup);
 const legs=[];
-for(let i=0;i<2;i++){
+for(let i=0;i<2;i++)
  legs.push(box(i===0?-.35:.35,.45,0,.3,.9,.35,materials.dark,playerGroup));
-}
 
-/* ---------------- ENEMIES ---------------- */
+/* ROBOTS */
 
 const enemies=[];
 function makeEnemy(x,z){
  const group=new THREE.Group();
  world.add(group);
- const y=ground(x,z);
  makeMesh(new THREE.SphereGeometry(1.1,12,10),materials.red,0,1.5,0,group);
  makeMesh(new THREE.BoxGeometry(1.6,.5,.8),materials.dark,0,1.7,-.7,group);
  makeMesh(new THREE.SphereGeometry(.25,8,8),materials.cyan,0,1.8,-1.1,group);
  for(let i=0;i<4;i++){
   const a=i*Math.PI/2;
-  makeMesh(new THREE.CylinderGeometry(.12,.18,1.3,6),materials.metal,Math.cos(a)*.8,.5,Math.sin(a)*.8,group);
+  makeMesh(new THREE.CylinderGeometry(.12,.18,1.3,6),materials.metal,
+   Math.cos(a)*.8,.5,Math.sin(a)*.8,group);
  }
- group.position.set(x,y,z);
- enemies.push({group,x,z,hp:3,alive:true,fire:2+Math.random()*3,hitFlash:0});
+ group.position.set(x,ground(x,z),z);
+ enemies.push({group,x,z,hp:3,alive:true,fire:2+Math.random()*3});
 }
 for(let i=0;i<16;i++){
- const x=(Math.random()-.5)*270;
- const z=(Math.random()-.5)*270;
+ const x=(Math.random()-.5)*270,z=(Math.random()-.5)*270;
  if(Math.hypot(x,z)<25)continue;
  makeEnemy(x,z);
 }
 
-/* ---------------- BOSS ---------------- */
+/* TITAN BOSS */
 
 const bossGroup=new THREE.Group();
 world.add(bossGroup);
@@ -360,65 +339,76 @@ makeMesh(new THREE.BoxGeometry(7,2,2),materials.red,0,7,-2,bossGroup);
 makeMesh(new THREE.SphereGeometry(1.1,12,10),materials.cyan,0,5,-3,bossGroup);
 for(let i=0;i<4;i++){
  const a=i*Math.PI/2;
- makeMesh(new THREE.CylinderGeometry(.5,.8,5,8),materials.metal,Math.cos(a)*4,2,Math.sin(a)*4,bossGroup);
+ makeMesh(new THREE.CylinderGeometry(.5,.8,5,8),materials.metal,
+  Math.cos(a)*4,2,Math.sin(a)*4,bossGroup);
 }
 bossGroup.position.set(0,bossY,-125);
 bossGroup.visible=false;
-const boss={hp:100,maxHp:100,alive:true,fire:4,slam:7,phase:0};
+const boss={hp:100,fire:4,slam:7,phase:0,attackTimer:5};
 
-/* ---------------- PROJECTILES AND EFFECTS ---------------- */
+/* PROJECTILES, PARTICLES AND EXPLOSIONS */
 
 const shots=[];
 const enemyShots=[];
 const particles=[];
+const explosions=[];
 
- function projectile(start,dir,owner="player",damage=1){
+function projectile(start,dir,owner="player",damage=1){
  let mesh;
-
  if(owner==="enemy"){
-  const tomato=new THREE.Group();
-
+  // Tomato body
+  mesh=new THREE.Group();
   const fruit=new THREE.Mesh(
    new THREE.SphereGeometry(.42,12,10),
    new THREE.MeshStandardMaterial({color:0xe52525,roughness:.5})
   );
-  tomato.add(fruit);
-
+  mesh.add(fruit);
   const stem=new THREE.Mesh(
    new THREE.ConeGeometry(.13,.25,5),
    new THREE.MeshStandardMaterial({color:0x35a84b})
   );
   stem.position.y=.4;
-  tomato.add(stem);
-
-  tomato.position.copy(start);
-  world.add(tomato);
-  mesh=tomato;
+  mesh.add(stem);
+  mesh.position.copy(start);
+  world.add(mesh);
  }else{
-  mesh=makeMesh(
-   new THREE.SphereGeometry(.32,8,8),
-   materials.cyan,
-   start.x,start.y,start.z
-  );
+  mesh=makeMesh(new THREE.SphereGeometry(.32,8,8),materials.cyan,start.x,start.y,start.z);
  }
-
  const speed=owner==="player"?85:20;
  const velocity=dir.clone().normalize().multiplyScalar(speed);
-
  (owner==="player"?shots:enemyShots).push({
-  mesh,velocity,life:3,damage,
-  harmless:owner==="enemy"
+  mesh,velocity,life:3,damage,harmless:owner==="enemy"
  });
 }
 
 function burst(x,y,z,color=0x29ddff,count=12){
  for(let i=0;i<count;i++){
-  const m=makeMesh(new THREE.SphereGeometry(.12,6,6),new THREE.MeshBasicMaterial({color}),x,y,z);
-  particles.push({mesh:m,velocity:new THREE.Vector3((Math.random()-.5)*12,Math.random()*10,(Math.random()-.5)*12),life:.7});
+  const mat=new THREE.MeshBasicMaterial({color});
+  const m=makeMesh(new THREE.SphereGeometry(.12,6,6),mat,x,y,z);
+  particles.push({
+   mesh:m,
+   velocity:new THREE.Vector3((Math.random()-.5)*12,Math.random()*10,(Math.random()-.5)*12),
+   life:.7
+  });
  }
 }
 
-/* ---------------- UI HELPERS ---------------- */
+function createExplosion(x,y,z){
+ // Bright mechanical explosion sparks
+ burst(x,y+1,z,0xff8c18,30);
+ burst(x,y+2,z,0xffe45c,18);
+ burst(x,y+1,z,0xffffff,7);
+
+ const ring=makeMesh(
+  new THREE.TorusGeometry(1,.18,8,24),
+  new THREE.MeshBasicMaterial({color:0xffa52b,transparent:true,opacity:1}),
+  x,y+1,z
+ );
+ ring.rotation.x=Math.PI/2;
+ explosions.push({mesh:ring,life:.6});
+}
+
+/* UI */
 
 const $=id=>document.getElementById(id);
 function showMessage(text){
@@ -446,16 +436,18 @@ function damagePlayer(amount){
  if(health<=0)respawn();
  updateHUD();
 }
+let checkpoint=new THREE.Vector3(0,0,0);
+let checkpointName="Island Entrance";
 function respawn(){
  health=100;
  energy=60;
  player.position.copy(checkpoint);
  player.velocity.set(0,0,0);
  invulnerable=2;
- showMessage("You were rescued and returned to "+checkpointName);
+ showMessage("Returned to "+checkpointName);
 }
 
-/* ---------------- MOVEMENT ---------------- */
+/* MOVEMENT */
 
 function forwardVector(){
  return new THREE.Vector3(-Math.sin(yaw),0,-Math.cos(yaw)).normalize();
@@ -465,8 +457,7 @@ function rightVector(){
 }
 
 function updatePlayer(dt){
- const forward=forwardVector();
- const right=rightVector();
+ const forward=forwardVector(),right=rightVector();
  const input=new THREE.Vector3();
  if(keys.KeyW)input.add(forward);
  if(keys.KeyS)input.sub(forward);
@@ -476,6 +467,7 @@ function updatePlayer(dt){
 
  const boosting=keys.ShiftLeft||keys.ShiftRight;
  const targetSpeed=boosting&&energy>0?43:19;
+
  if(boosting&&energy>0){
   energy=Math.max(0,energy-19*dt);
   boost=Math.min(1,boost+dt*2.5);
@@ -484,20 +476,18 @@ function updatePlayer(dt){
   boost=Math.max(0,boost-dt*2);
  }
 
- const acceleration=boosting?38:26;
  if(input.lengthSq()>0){
-  const desired=input.multiplyScalar(targetSpeed);
-  player.velocity.x=THREE.MathUtils.damp(player.velocity.x,desired.x,acceleration/10,dt);
-  player.velocity.z=THREE.MathUtils.damp(player.velocity.z,desired.z,acceleration/10,dt);
+  const desired=input.clone().multiplyScalar(targetSpeed);
+  player.velocity.x=THREE.MathUtils.damp(player.velocity.x,desired.x,boosting?3.8:2.6,dt);
+  player.velocity.z=THREE.MathUtils.damp(player.velocity.z,desired.z,boosting?3.8:2.6,dt);
   player.direction.set(player.velocity.x,0,player.velocity.z).normalize();
  }else{
   player.velocity.x*=Math.pow(.88,dt*60);
   player.velocity.z*=Math.pow(.88,dt*60);
  }
 
- if(boosting&&input.lengthSq()>0&&Math.random()<dt*8){
+ if(boosting&&input.lengthSq()>0&&Math.random()<dt*8)
   burst(player.position.x,player.position.y+1,player.position.z,0x16dfff,1);
- }
 
  if(jumpPressed){
   if(grounded){
@@ -517,28 +507,26 @@ function updatePlayer(dt){
   player.velocity.x=player.direction.x*65;
   player.velocity.z=player.direction.z*65;
   player.velocity.y=Math.max(player.velocity.y,1);
-  if(Math.random()<dt*22)burst(player.position.x,player.position.y+1,player.position.z,0x9b73ff,1);
+  if(Math.random()<dt*22)
+   burst(player.position.x,player.position.y+1,player.position.z,0x9b73ff,1);
  }
 
- if(homingTimer>0){
+ if(homingTimer>0&&homingTarget){
   homingTimer-=dt;
-  if(homingTarget){
-   const target=homingTarget.position;
-   const d=new THREE.Vector3(target.x-player.position.x,target.y-player.position.y,target.z-player.position.z);
-   if(d.length()>1){
-    d.normalize();
-    player.velocity.lerp(d.multiplyScalar(48),Math.min(1,dt*5));
+  const target=homingTarget.position;
+  const d=new THREE.Vector3(target.x-player.position.x,target.y-player.position.y,target.z-player.position.z);
+  if(d.length()>1){
+   d.normalize();
+   player.velocity.lerp(d.multiplyScalar(48),Math.min(1,dt*5));
+  }
+  if(player.position.distanceTo(target)<4){
+   if(homingTarget===bossGroup)damageBoss(12);
+   else{
+    const enemy=enemies.find(e=>e.group===homingTarget&&e.alive);
+    if(enemy)damageEnemy(enemy,2);
    }
-   if(player.position.distanceTo(target)<4){
-    if(homingTarget===bossGroup){
-     damageBoss(12);
-    }else{
-     const enemy=enemies.find(e=>e.group===homingTarget&&e.alive);
-     if(enemy)damageEnemy(enemy,2);
-    }
-    homingTarget=null;
-    homingTimer=0;
-   }
+   homingTarget=null;
+   homingTimer=0;
   }
  }
  if(homingTimer<=0)homingTarget=null;
@@ -554,10 +542,8 @@ function updatePlayer(dt){
   canDoubleJump=true;
  }else grounded=false;
 
- /* Simple solid-object collision */
  for(const s of solids){
-  const dx=player.position.x-s.x;
-  const dz=player.position.z-s.z;
+  const dx=player.position.x-s.x,dz=player.position.z-s.z;
   const d=Math.hypot(dx,dz);
   if(d<s.r+1){
    const n=new THREE.Vector3(dx,0,dz).normalize();
@@ -566,7 +552,6 @@ function updatePlayer(dt){
   }
  }
 
- /* Spring pads */
  for(const s of springs){
   if(Math.hypot(player.position.x-s.x,player.position.z-s.z)<3&&player.position.y<ground(s.x,s.z)+3){
    player.velocity.y=26;
@@ -576,7 +561,6 @@ function updatePlayer(dt){
   }
  }
 
- /* Rail grinding */
  if(keys.KeyE&&!railActive){
   for(const rail of rails){
    const mid=rail.a.clone().add(rail.b).multiplyScalar(.5);
@@ -607,13 +591,10 @@ function updatePlayer(dt){
  playerGroup.rotation.z=Math.sin(gameTime*12)*.035*Math.min(1,player.velocity.length()/20);
  legs[0].rotation.x=Math.sin(gameTime*13)*.5;
  legs[1].rotation.x=-Math.sin(gameTime*13)*.5;
-
  player.speed=Math.hypot(player.velocity.x,player.velocity.z);
 }
 
-/* ---------------- COMBAT ---------------- */
-
-let homingTarget=null;
+/* COMBAT */
 
 function findHomingTarget(){
  let best=null,bestDist=65;
@@ -650,15 +631,20 @@ function fireShot(){
 function damageEnemy(enemy,damage){
  if(!enemy.alive)return;
  enemy.hp-=damage;
- burst(enemy.group.position.x,enemy.group.position.y+1,enemy.group.position.z,0xff4655,10);
+ burst(enemy.group.position.x,enemy.group.position.y+1,enemy.group.position.z,0xffaa22,12);
  combo=Math.min(20,combo+1);
  comboTimer=4;
  score+=100*combo;
+
  if(enemy.hp<=0){
   enemy.alive=false;
+  const x=enemy.group.position.x;
+  const y=enemy.group.position.y;
+  const z=enemy.group.position.z;
   world.remove(enemy.group);
+  createExplosion(x,y,z);
   score+=250;
-  showMessage("ROBOT DESTROYED! COMBO x"+combo);
+  showMessage("ROBOT EXPLODED! COMBO x"+combo);
  }
  updateHUD();
 }
@@ -674,46 +660,41 @@ function damageBoss(amount){
   $("questText").textContent="Titan Guardian defeated! The island is free.";
   $("warning").style.display="none";
   $("bossPanel").style.display="none";
-  showMessage("TITAN GUARDIAN DEFEATED! ISLAND RESTORED!");
+  showMessage("TITAN GUARDIAN DEFEATED!");
   score+=5000;
  }
  updateHUD();
 }
 
-/* ---------------- BOSS ATTACKS ---------------- */
+/* BOSS ATTACKS */
 
 function bossUpdate(dt){
  if(!bossActive||bossDefeated)return;
-
  bossGroup.visible=true;
  bossGroup.position.y=ground(0,-125)+Math.sin(gameTime*2)*.5;
 
  const distance=player.position.distanceTo(bossGroup.position);
- bossAttackTimer-=dt;
+ boss.attackTimer-=dt;
 
  if(boss.phase===1){
   boss.slam-=dt;
   if(boss.slam<=0){
    boss.phase=0;
    $("warning").style.display="none";
-   const d=player.position.distanceTo(bossGroup.position);
-   if(d<25)damagePlayer(22);
+   if(distance<25)damagePlayer(22);
    burst(bossGroup.position.x,bossGroup.position.y+1,bossGroup.position.z,0xff5533,35);
    boss.slam=8;
   }
  }
 
- if(boss.phase===0&&bossAttackTimer<=0){
+ if(boss.phase===0&&boss.attackTimer<=0){
   if(distance<42){
    boss.phase=1;
    $("warning").style.display="block";
-   bossAttackTimer=8;
+   boss.attackTimer=8;
    showMessage("DODGE THE TITAN'S ATTACK!");
-   setTimeout(()=>{},1);
    boss.slam=1.25;
-  }else{
-   bossAttackTimer=2;
-  }
+  }else boss.attackTimer=2;
  }
 
  boss.fire-=dt;
@@ -725,7 +706,7 @@ function bossUpdate(dt){
  }
 }
 
-/* ---------------- WORLD UPDATE ---------------- */
+/* COLLECTIBLES */
 
 function updateCollectibles(dt){
  for(const c of collectibles){
@@ -736,8 +717,7 @@ function updateCollectibles(dt){
    c.halo.position.y=c.obj.position.y;
    c.halo.rotation.z+=dt;
   }
-  const d=player.position.distanceTo(c.obj.position);
-  if(d<3){
+  if(player.position.distanceTo(c.obj.position)<3){
    c.taken=true;
    world.remove(c.obj);
    if(c.halo)world.remove(c.halo);
@@ -760,6 +740,8 @@ function updateCollectibles(dt){
  }
 }
 
+/* ROBOT AI */
+
 function updateEnemies(dt){
  for(const e of enemies){
   if(!e.alive)continue;
@@ -772,15 +754,30 @@ function updateEnemies(dt){
    p.x+=dir.x*dt*2.5;
    p.z+=dir.z*dt*2.5;
   }
+
+  // Robots throw harmless tomatoes at the player
   e.fire-=dt;
-  if(e.fire<=0&&d<55){
-   const dir=player.position.clone().sub(p).normalize();
-   projectile(p.clone().add(new THREE.Vector3(0,2,0)),dir,"enemy",8);
-   e.fire=3+Math.random()*2;
+  if(e.fire<=0&&d<75){
+   const dir=player.position.clone()
+    .add(new THREE.Vector3(0,1,0))
+    .sub(p.clone().add(new THREE.Vector3(0,2,0)))
+    .normalize();
+
+   projectile(
+    p.clone().add(new THREE.Vector3(0,2,0)),
+    dir,
+    "enemy",
+    0
+   );
+   e.fire=2.5+Math.random()*2;
   }
+
+  // Robot body contact can still hurt the player
   if(d<2.5&&invulnerable<=0)damagePlayer(10);
  }
 }
+
+/* PROJECTILE UPDATE */
 
 function updateProjectiles(dt){
  for(const list of [shots,enemyShots]){
@@ -790,36 +787,42 @@ function updateProjectiles(dt){
    s.mesh.position.addScaledVector(s.velocity,dt);
    let remove=s.life<=0;
 
+   // Remove projectiles that fall below the island
+   if(s.mesh.position.y<ground(s.mesh.position.x,s.mesh.position.z)-2)
+    remove=true;
+
    if(list===shots){
     for(const e of enemies){
      if(e.alive&&s.mesh.position.distanceTo(e.group.position.clone().add(new THREE.Vector3(0,1,0)))<2){
       damageEnemy(e,s.damage);
-      remove=true;break;
+      remove=true;
+      break;
      }
     }
-    if(!remove&&bossActive&&!bossDefeated&&s.mesh.position.distanceTo(bossGroup.position.clone().add(new THREE.Vector3(0,5,0)))<6){
+
+    if(!remove&&bossActive&&!bossDefeated&&
+       s.mesh.position.distanceTo(bossGroup.position.clone().add(new THREE.Vector3(0,5,0)))<6){
      if(boss.phase===1)damageBoss(8);
      else showMessage("The Titan is armored! Attack after its slam.");
      remove=true;
     }
    }else{
-   
- // Enemy tomatoes are harmless.
- // They fly toward the player but never cause damage.
- if(s.mesh.position.distanceTo(player.position.clone().add(new THREE.Vector3(0,1,0)))<2){
-  remove=true;
-  burst(
-   s.mesh.position.x,
-   s.mesh.position.y,
-   s.mesh.position.z,
-   0xff5555,
-   3
-  );
- }
-}
+    // Tomatoes are harmless. They never damage the player.
+    if(s.mesh.position.distanceTo(player.position.clone().add(new THREE.Vector3(0,1,0)))<2){
+     remove=true;
+     // No splatter effect.
+    }
+   }
+
+   if(remove){
+    world.remove(s.mesh);
+    list.splice(i,1);
+   }
   }
  }
 }
+
+/* EFFECT UPDATES */
 
 function updateParticles(dt){
  for(let i=particles.length-1;i>=0;i--){
@@ -830,10 +833,29 @@ function updateParticles(dt){
   p.mesh.scale.multiplyScalar(.96);
   if(p.life<=0){
    world.remove(p.mesh);
+   world.remove(p.mesh);
+   p.mesh.material.dispose();
    particles.splice(i,1);
   }
  }
 }
+
+function updateExplosions(dt){
+ for(let i=explosions.length-1;i>=0;i--){
+  const e=explosions[i];
+  e.life-=dt;
+  e.mesh.scale.multiplyScalar(1+dt*5);
+  e.mesh.material.opacity=Math.max(0,e.life/.6);
+  if(e.life<=0){
+   world.remove(e.mesh);
+   e.mesh.geometry.dispose();
+   e.mesh.material.dispose();
+   explosions.splice(i,1);
+  }
+ }
+}
+
+/* CHECKPOINTS */
 
 function updateCheckpoints(){
  const locations=[
@@ -852,30 +874,30 @@ function updateCheckpoints(){
  }
 }
 
-/* ---------------- CAMERA ---------------- */
+/* CAMERA */
 
 function updateCamera(dt){
  const target=player.position.clone().add(new THREE.Vector3(0,2.2,0));
- const distance=boost>0.2?10:8;
+ const distance=boost>.2?10:8;
  const offset=new THREE.Vector3(
   Math.sin(yaw)*distance*Math.cos(pitch),
   3.5-pitch*3,
   Math.cos(yaw)*distance*Math.cos(pitch)
  );
- const desired=target.clone().add(offset);
- camera.position.lerp(desired,1-Math.pow(.001,dt));
+ camera.position.lerp(target.clone().add(offset),1-Math.pow(.001,dt));
  camera.lookAt(target);
  camera.fov=THREE.MathUtils.damp(camera.fov,boost>.2?91:75,4,dt);
  camera.updateProjectionMatrix();
 }
 
-/* ---------------- GAME LOOP ---------------- */
+/* MAIN LOOP */
 
 function update(dt){
  gameTime+=dt;
  if(invulnerable>0)invulnerable-=dt;
  if(comboTimer>0)comboTimer-=dt;
  else combo=1;
+
  if(messageTimer>0){
   messageTimer-=dt;
   if(messageTimer<=0)$("message").style.opacity=0;
@@ -886,6 +908,7 @@ function update(dt){
  updateEnemies(dt);
  updateProjectiles(dt);
  updateParticles(dt);
+ updateExplosions(dt);
  updateCheckpoints();
  bossUpdate(dt);
  updateCamera(dt);
@@ -905,15 +928,18 @@ function animate(){
  renderer.render(scene,camera);
 }
 
-/* ---------------- INPUT ---------------- */
+/* INPUT */
 
 window.addEventListener("keydown",e=>{
- if(["Space","ArrowUp","ArrowDown","ArrowLeft","ArrowRight"].includes(e.code))e.preventDefault();
+ if(["Space","ArrowUp","ArrowDown","ArrowLeft","ArrowRight"].includes(e.code))
+  e.preventDefault();
+
  if(e.code==="Escape"){
   if(started&&!paused)pauseGame();
   else if(paused)resumeGame();
   return;
  }
+
  if(!keys[e.code]&&e.code==="Space")jumpPressed=true;
  keys[e.code]=true;
 
@@ -925,20 +951,20 @@ window.addEventListener("keydown",e=>{
   player.velocity.z=f.z*65;
   showMessage("AIR DASH!");
  }
+
  if(e.code==="KeyQ"&&started&&!paused)homingAttack();
 });
+
 window.addEventListener("keyup",e=>keys[e.code]=false);
 
 renderer.domElement.addEventListener("click",()=>{
  if(started&&!paused){
-  if(document.pointerLockElement!==renderer.domElement)renderer.domElement.requestPointerLock?.();
+  if(document.pointerLockElement!==renderer.domElement)
+   renderer.domElement.requestPointerLock?.();
   fireShot();
  }
 });
-window.addEventListener("mousedown",e=>{
- if(e.button===0)mouseDown=true;
-});
-window.addEventListener("mouseup",()=>mouseDown=false);
+
 window.addEventListener("mousemove",e=>{
  if(document.pointerLockElement===renderer.domElement&&started&&!paused){
   yaw-=e.movementX*.0025;
@@ -954,6 +980,7 @@ $("startBtn").onclick=()=>{
  renderer.domElement.requestPointerLock?.();
  showMessage("Find the five energy cores!");
 };
+
 $("resumeBtn").onclick=resumeGame;
 
 function pauseGame(){
@@ -978,6 +1005,7 @@ player.position.set(0,ground(0,0),0);
 playerGroup.position.copy(player.position);
 updateHUD();
 animate();
+
 </script>
 </body>
 </html>
