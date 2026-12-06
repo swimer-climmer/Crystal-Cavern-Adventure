@@ -3,17 +3,17 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Crystal Cavern Adventure 19.0</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Crystal Cavern Adventure 19.1</title>
 <style>
 *{box-sizing:border-box}
 body{margin:0;overflow:hidden;background:#07101b;font-family:Arial,sans-serif;color:white}
 canvas{display:block}
-#hud{position:fixed;top:14px;left:14px;z-index:5;background:#071321d9;border:1px solid #45d9ff66;border-radius:12px;padding:12px 16px;min-width:210px;line-height:1.65;pointer-events:none}
+#hud{position:fixed;top:14px;left:14px;z-index:5;background:#071321e8;border:1px solid #45d9ff66;border-radius:12px;padding:12px 16px;min-width:215px;line-height:1.65;pointer-events:none;font-size:14px}
 #hud strong{color:#66e8ff}
-#help{position:fixed;bottom:12px;left:50%;transform:translateX(-50%);background:#071321dc;border:1px solid #ffffff33;border-radius:12px;padding:9px 14px;font-size:12px;text-align:center;max-width:95%;line-height:1.6;pointer-events:none}
-#message{position:fixed;top:18%;left:50%;transform:translateX(-50%);font-size:24px;font-weight:bold;color:#9af5ff;text-shadow:0 2px 8px #000;text-align:center;pointer-events:none}
-#bossbar{position:fixed;top:14px;left:50%;transform:translateX(-50%);width:min(360px,70vw);display:none;text-align:center}
+#help{position:fixed;bottom:12px;left:50%;transform:translateX(-50%);background:#071321e8;border:1px solid #ffffff33;border-radius:12px;padding:10px 14px;font-size:12px;text-align:center;max-width:96%;line-height:1.7;pointer-events:none}
+#message{position:fixed;top:18%;left:50%;transform:translateX(-50%);font-size:24px;font-weight:bold;color:#9af5ff;text-shadow:0 2px 8px #000;text-align:center;pointer-events:none;width:90%}
+#bossbar{position:fixed;top:14px;left:50%;transform:translateX(-50%);width:min(360px,70vw);display:none;text-align:center;z-index:6}
 #bossbar div{height:13px;background:#333;border:1px solid #fff;border-radius:10px;overflow:hidden}
 #bossfill{height:100%;width:100%;background:linear-gradient(90deg,#a12aff,#38eaff)}
 #pause{position:fixed;inset:0;background:#06101ddd;display:none;place-items:center;z-index:10;text-align:center}
@@ -22,188 +22,213 @@ canvas{display:block}
 </head>
 <body>
 <div id="hud">
-  <strong>CRYSTAL CAVERN ADVENTURE 19.0</strong><br>
-  Rings: <span id="rings">0</span><br>
-  Energy Cores: <span id="cores">0</span>/5<br>
-  Health: <span id="health">100</span>%<br>
-  Super Boost: <span id="boost">READY</span><br>
-  Region: <span id="region">Island</span><br>
-  Checkpoint: <span id="checkpoint">Island</span>
+<strong>CRYSTAL CAVERN ADVENTURE 19.1</strong><br>
+Rings: <span id="rings">0</span><br>
+Energy Cores: <span id="cores">0</span>/5<br>
+Health: <span id="health">100</span>%<br>
+Super Boost: <span id="boost">100%</span><br>
+Region: <span id="region">Island</span><br>
+Checkpoint: <span id="checkpoint">Island</span>
 </div>
 <div id="bossbar">
-  <strong id="bossname">BOSS</strong>
-  <div><div id="bossfill"></div></div>
+<strong id="bossname">BOSS</strong>
+<div><div id="bossfill"></div></div>
 </div>
 <div id="message">Explore the island!</div>
 <div id="help">
-  WASD / Arrows: Move · Mouse: Look · Space: Jump · Shift: Boost · E: Air Dash · F: Homing Attack<br>
-  Q: Energy Shot · R: Super Boost · Esc: Pause · Enter: Restart after defeat
+WASD / Arrows: Move · Hold LEFT MOUSE + DRAG: Look around · Space: Jump / Double Jump<br>
+Shift: Boost · E: Air Dash · F: Homing Attack · Q: Energy Shot · R: Super Boost · Esc: Pause
 </div>
 <div id="pause">
-  <div>
-    <h1>PAUSED</h1>
-    <p>Press ESC to continue</p>
-    <button id="resume">Resume</button>
-  </div>
+<div>
+<h1>PAUSED</h1>
+<p>Press ESC to continue</p>
+<button id="resume">Resume</button>
+</div>
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
 <script>
 "use strict";
 
-/* =========================================================
-   CRYSTAL CAVERN ADVENTURE 19.0
-   Original character: Volt
-   ========================================================= */
+/* ======================================================
+   CRYSTAL CAVERN ADVENTURE 19.1
+   Mouse drag camera + corrected Volt spikes
+   ====================================================== */
 
-const scene = new THREE.Scene();
-scene.background = new THREE.Color(0x83c9ed);
-scene.fog = new THREE.Fog(0x83c9ed, 75, 260);
+const scene=new THREE.Scene();
+scene.background=new THREE.Color(0x83c9ed);
+scene.fog=new THREE.Fog(0x83c9ed,75,260);
 
-const camera = new THREE.PerspectiveCamera(72, innerWidth/innerHeight, .1, 900);
-const renderer = new THREE.WebGLRenderer({antialias:true});
+const camera=new THREE.PerspectiveCamera(72,innerWidth/innerHeight,.1,900);
+const renderer=new THREE.WebGLRenderer({antialias:true});
 renderer.setSize(innerWidth,innerHeight);
 renderer.setPixelRatio(Math.min(devicePixelRatio,1.7));
-renderer.shadowMap.enabled = true;
-renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-renderer.toneMapping = THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure = 1.15;
+renderer.shadowMap.enabled=true;
+renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+renderer.toneMapping=THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure=1.15;
 document.body.appendChild(renderer.domElement);
 
-const hemi = new THREE.HemisphereLight(0xbceaff,0x30442c,2.0);
+const hemi=new THREE.HemisphereLight(0xbceaff,0x30442c,2);
 scene.add(hemi);
-const sun = new THREE.DirectionalLight(0xfff3d6,2.5);
+const sun=new THREE.DirectionalLight(0xfff3d6,2.5);
 sun.position.set(-45,90,35);
 sun.castShadow=true;
 sun.shadow.mapSize.set(1024,1024);
 scene.add(sun);
 
-const clock = new THREE.Clock();
-const keys = {};
-let paused=false, gameOver=false;
-let yaw=0, pitch=-.12, mouseLocked=false;
-let rings=0, cores=0, health=100;
-let boostEnergy=100, superBoostTime=0, invulnerable=0;
-let region="Island";
-let checkpoint={x:0,y:4,z:0,name:"Island"};
-let caveGuardianActive=false;
-let titanActive=false;
-let titanDefeated=false;
-let guardianDefeated=false;
-let messageTimer=0;
-
-const world = new THREE.Group();
-scene.add(world);
-const cave = new THREE.Group();
-scene.add(cave);
+const clock=new THREE.Clock();
+const world=new THREE.Group();
+const cave=new THREE.Group();
+scene.add(world,cave);
 
 const mats={
- grass:new THREE.MeshStandardMaterial({color:0x438b48,roughness:1}),
- grass2:new THREE.MeshStandardMaterial({color:0x66a84e,roughness:1}),
- dirt:new THREE.MeshStandardMaterial({color:0x60452e,roughness:1}),
- rock:new THREE.MeshStandardMaterial({color:0x66717c,roughness:1}),
- darkRock:new THREE.MeshStandardMaterial({color:0x202b3c,roughness:1}),
- stone:new THREE.MeshStandardMaterial({color:0x8a969b,roughness:.9}),
- wood:new THREE.MeshStandardMaterial({color:0x70482a}),
- trunk:new THREE.MeshStandardMaterial({color:0x654126}),
- leaves:new THREE.MeshStandardMaterial({color:0x1c6c43}),
- blue:new THREE.MeshStandardMaterial({color:0x086be9,roughness:.5}),
- blue2:new THREE.MeshStandardMaterial({color:0x168dff,roughness:.4}),
- white:new THREE.MeshStandardMaterial({color:0xf4f7ff,roughness:.4}),
- black:new THREE.MeshStandardMaterial({color:0x101521,roughness:.5}),
- orange:new THREE.MeshStandardMaterial({color:0xff761e,roughness:.4}),
- cyan:new THREE.MeshStandardMaterial({color:0x43eaff,emissive:0x0b9fca,emissiveIntensity:1.8}),
- purple:new THREE.MeshStandardMaterial({color:0x9b4aff,emissive:0x4d12a5,emissiveIntensity:1.5}),
- gold:new THREE.MeshStandardMaterial({color:0xffc928,metalness:.6,roughness:.25}),
- slime:new THREE.MeshStandardMaterial({color:0x5ee64c,roughness:.3}),
- crystal:new THREE.MeshStandardMaterial({color:0x55eaff,metalness:.25,roughness:.2,emissive:0x087caa,emissiveIntensity:1.5})
+grass:new THREE.MeshStandardMaterial({color:0x438b48,roughness:1}),
+grass2:new THREE.MeshStandardMaterial({color:0x66a84e}),
+dirt:new THREE.MeshStandardMaterial({color:0x60452e}),
+rock:new THREE.MeshStandardMaterial({color:0x66717c}),
+darkRock:new THREE.MeshStandardMaterial({color:0x202b3c}),
+stone:new THREE.MeshStandardMaterial({color:0x8a969b}),
+wood:new THREE.MeshStandardMaterial({color:0x70482a}),
+trunk:new THREE.MeshStandardMaterial({color:0x654126}),
+leaves:new THREE.MeshStandardMaterial({color:0x1c6c43}),
+blue:new THREE.MeshStandardMaterial({color:0x086be9,roughness:.5}),
+blue2:new THREE.MeshStandardMaterial({color:0x168dff,roughness:.4}),
+white:new THREE.MeshStandardMaterial({color:0xf4f7ff}),
+black:new THREE.MeshStandardMaterial({color:0x101521}),
+orange:new THREE.MeshStandardMaterial({color:0xff761e}),
+cyan:new THREE.MeshStandardMaterial({color:0x43eaff,emissive:0x0b9fca,emissiveIntensity:1.8}),
+purple:new THREE.MeshStandardMaterial({color:0x9b4aff,emissive:0x4d12a5,emissiveIntensity:1.5}),
+gold:new THREE.MeshStandardMaterial({color:0xffc928,metalness:.6,roughness:.25}),
+slime:new THREE.MeshStandardMaterial({color:0x5ee64c,roughness:.3}),
+crystal:new THREE.MeshStandardMaterial({color:0x55eaff,metalness:.25,roughness:.2,emissive:0x087caa,emissiveIntensity:1.5})
 };
 
-function mat(color,extra={}) {
-  return new THREE.MeshStandardMaterial({color,...extra});
+function material(color,extra={}) {
+ return new THREE.MeshStandardMaterial({color,...extra});
 }
-function box(parent,x,y,z,sx,sy,sz,material) {
-  const m=new THREE.Mesh(new THREE.BoxGeometry(sx,sy,sz),material);
-  m.position.set(x,y,z); m.castShadow=true; m.receiveShadow=true;
-  parent.add(m); return m;
+function box(parent,x,y,z,sx,sy,sz,mat) {
+ const m=new THREE.Mesh(new THREE.BoxGeometry(sx,sy,sz),mat);
+ m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;
+ parent.add(m);return m;
 }
-function sphere(parent,x,y,z,r,material,scale=null) {
-  const m=new THREE.Mesh(new THREE.SphereGeometry(r,14,12),material);
-  m.position.set(x,y,z);
-  if(scale)m.scale.set(...scale);
-  m.castShadow=true; parent.add(m); return m;
+function sphere(parent,x,y,z,r,mat,scale=null) {
+ const m=new THREE.Mesh(new THREE.SphereGeometry(r,14,12),mat);
+ m.position.set(x,y,z);
+ if(scale)m.scale.set(...scale);
+ m.castShadow=true;parent.add(m);return m;
 }
-function cylinder(parent,x,y,z,rt,rb,h,material,segments=10) {
-  const m=new THREE.Mesh(new THREE.CylinderGeometry(rt,rb,h,segments),material);
-  m.position.set(x,y,z);m.castShadow=true;parent.add(m);return m;
+function cylinder(parent,x,y,z,rt,rb,h,mat,segments=10) {
+ const m=new THREE.Mesh(new THREE.CylinderGeometry(rt,rb,h,segments),mat);
+ m.position.set(x,y,z);m.castShadow=true;parent.add(m);return m;
 }
-function cone(parent,x,y,z,r,h,material,segments=8) {
-  const m=new THREE.Mesh(new THREE.ConeGeometry(r,h,segments),material);
-  m.position.set(x,y,z);m.castShadow=true;parent.add(m);return m;
+function cone(parent,x,y,z,r,h,mat,segments=8) {
+ const m=new THREE.Mesh(new THREE.ConeGeometry(r,h,segments),mat);
+ m.position.set(x,y,z);m.castShadow=true;parent.add(m);return m;
 }
 function showMessage(t,seconds=3) {
-  document.getElementById("message").textContent=t;
-  messageTimer=seconds;
+ document.getElementById("message").textContent=t;
+ messageTimer=seconds;
 }
 
-/* ----------------------- ISLAND ----------------------- */
+let paused=false;
+let gameOver=false;
+let yaw=0;
+let pitch=-.12;
+let dragging=false;
+let lastMouseX=0;
+let lastMouseY=0;
+let rings=0;
+let cores=0;
+let health=100;
+let boostEnergy=100;
+let superBoostTime=0;
+let superCooldown=0;
+let invulnerable=0;
+let region="Island";
+let messageTimer=0;
+let velocityY=0;
+let grounded=false;
+let doubleJump=true;
+let dashTime=0;
+let homingTime=0;
+let energyShotCooldown=0;
+
+let checkpoint={x:0,y:4,z:0,name:"Island"};
+let titanDefeated=false;
+let guardianDefeated=false;
+
+const keys={};
+const collectibles=[];
+const platforms=[];
+const springs=[];
+const enemies=[];
+const projectiles=[];
+const playerShots=[];
+const treasureChests=[];
+const caveCheckpoints=[];
+
+/* ================= ISLAND ================= */
 
 function groundHeight(x,z) {
-  return Math.sin(x*.025)*2 + Math.cos(z*.027)*2 + Math.sin((x+z)*.018)*2;
+ return Math.sin(x*.025)*2+
+ Math.cos(z*.027)*2+
+ Math.sin((x+z)*.018)*2;
 }
+
 const groundGeo=new THREE.PlaneGeometry(340,340,90,90);
 groundGeo.rotateX(-Math.PI/2);
-const pos=groundGeo.attributes.position;
-for(let i=0;i<pos.count;i++){
-  const x=pos.getX(i),z=pos.getZ(i);
-  pos.setY(i,groundHeight(x,z));
+const gp=groundGeo.attributes.position;
+for(let i=0;i<gp.count;i++){
+ const x=gp.getX(i),z=gp.getZ(i);
+ gp.setY(i,groundHeight(x,z));
 }
 groundGeo.computeVertexNormals();
+
 const ground=new THREE.Mesh(groundGeo,mats.grass);
 ground.receiveShadow=true;
 world.add(ground);
 
 const islandEdge=new THREE.Mesh(
-  new THREE.CylinderGeometry(170,190,24,64,1,true),
-  mats.dirt
+ new THREE.CylinderGeometry(170,190,24,64,1,true),mats.dirt
 );
 islandEdge.position.y=-12;
 world.add(islandEdge);
 
 function makeTree(x,z,scale=1) {
-  const y=groundHeight(x,z);
-  const g=new THREE.Group();g.position.set(x,y,z);world.add(g);
-  cylinder(g,0,2.3*scale,0,.35*scale,.48*scale,4.6*scale,mats.trunk);
-  for(let i=0;i<3;i++){
-    const crown=cone(g,0,(4.3+i*1.15)*scale,0,(2.3-i*.32)*scale,3.5*scale,mats.leaves,8);
-    crown.rotation.y=i*.5;
-  }
+ const g=new THREE.Group();
+ g.position.set(x,groundHeight(x,z),z);
+ world.add(g);
+ cylinder(g,0,2.3*scale,0,.35*scale,.48*scale,4.6*scale,mats.trunk);
+ for(let i=0;i<3;i++){
+  const c=cone(g,0,(4.3+i*1.15)*scale,0,(2.3-i*.32)*scale,3.5*scale,mats.leaves);
+  c.rotation.y=i*.5;
+ }
 }
 for(let i=0;i<165;i++){
-  const a=Math.random()*Math.PI*2,r=25+Math.random()*130;
-  const x=Math.cos(a)*r,z=Math.sin(a)*r;
-  if(Math.abs(x)<13&&Math.abs(z)<13)continue;
-  makeTree(x,z,.7+Math.random()*.8);
+ const a=Math.random()*Math.PI*2,r=25+Math.random()*130;
+ const x=Math.cos(a)*r,z=Math.sin(a)*r;
+ if(Math.abs(x)<13&&Math.abs(z)<13)continue;
+ makeTree(x,z,.7+Math.random()*.8);
 }
 for(let i=0;i<90;i++){
-  const x=(Math.random()-.5)*280,z=(Math.random()-.5)*280;
-  const y=groundHeight(x,z);
-  const r=.5+Math.random()*2;
-  const m=sphere(world,x,y+r*.45,z,r,mats.rock,[1.2,.75,1]);
-  m.rotation.set(Math.random(),Math.random(),Math.random());
+ const x=(Math.random()-.5)*280,z=(Math.random()-.5)*280;
+ const r=.5+Math.random()*2;
+ const m=sphere(world,x,groundHeight(x,z)+r*.45,z,r,mats.rock,[1.2,.75,1]);
+ m.rotation.set(Math.random(),Math.random(),Math.random());
 }
 
 /* Ruins */
 for(let i=0;i<9;i++){
-  const a=i*Math.PI*2/9;
-  const x=Math.cos(a)*17,z=Math.sin(a)*17;
-  const y=groundHeight(x,z);
-  box(world,x,y+2,z,1.8,4,1.8,mats.stone);
-  box(world,x,y+4.2,z,2.3,.5,2.3,mats.gold);
+ const a=i*Math.PI*2/9;
+ const x=Math.cos(a)*17,z=Math.sin(a)*17,y=groundHeight(x,z);
+ box(world,x,y+2,z,1.8,4,1.8,mats.stone);
+ box(world,x,y+4.2,z,2.3,.5,2.3,mats.gold);
 }
 cylinder(world,0,groundHeight(0,0)+.25,0,10,10,.5,mats.stone,48);
 
-/* ----------------------- VOLT ----------------------- */
+/* ================= VOLT ================= */
 
 const avatar=new THREE.Group();
 world.add(avatar);
@@ -213,7 +238,7 @@ avatar.add(body);
 sphere(body,0,1.55,0,.65,mats.blue,[.72,1.05,.62]);
 sphere(body,0,2.85,-.05,.78,mats.blue2,[.95,.92,.76]);
 
-// Muzzle and eyes face local -Z.
+// Face points toward local negative Z.
 sphere(body,0,2.55,-.68,.38,mats.white,[.78,.55,.38]);
 sphere(body,-.28,2.95,-.69,.19,mats.white,[.75,1.3,.5]);
 sphere(body,.28,2.95,-.69,.19,mats.white,[.75,1.3,.5]);
@@ -221,226 +246,224 @@ sphere(body,-.25,2.94,-.84,.085,mats.black);
 sphere(body,.25,2.94,-.84,.085,mats.black);
 sphere(body,0,2.52,-1.01,.12,mats.black,[1,.7,.7]);
 
-// Swept-back quills point behind Volt, toward +Z.
+// Backward quills.
+// ConeGeometry points along +Y by default.
+// Rotating +90 degrees around X points the cones toward +Z,
+// which is behind Volt because his face points toward -Z.
 for(let i=0;i<7;i++){
-  const s=cone(body,(i-3)*.19,3.05+Math.abs(i-3)*.08,.65+Math.abs(i-3)*.07,.34,1.45,mats.blue2,7);
-  s.rotation.x=-Math.PI/2.45;
-  s.rotation.z=(i-3)*-.12;
+ const s=cone(body,(i-3)*.19,3.05+Math.abs(i-3)*.08,.55+Math.abs(i-3)*.07,.34,1.45,mats.blue2,7);
+ s.rotation.x=Math.PI/2.45;
+ s.rotation.z=(i-3)*-.12;
 }
+
 const tail=cone(body,0,1.65,.85,.32,1.2,mats.blue2,8);
 tail.rotation.x=Math.PI/2.3;
 
-// Back energy pack
-box(body,0,2.0,.52,.8,.9,.35,mats.darkRock);
+// Backpack
+box(body,0,2,.52,.8,.9,.35,mats.darkRock);
 box(body,0,2.05,.73,.46,.6,.12,mats.cyan);
-for(let side of [-1,1]){
-  const arm=cylinder(body,side*.72,1.75,-.02,.18,.2,.95,mats.blue);
-  arm.rotation.z=side*.22;
-  sphere(body,side*.78,1.25,-.05,.23,mats.white);
-  cylinder(body,side*.35,.55,0,.22,.23,.85,mats.blue);
-  box(body,side*.35,.16,-.12,.55,.3,.9,mats.orange);
-  box(body,side*.35,.22,-.45,.57,.18,.25,mats.white);
-  cylinder(body,side*.35,1.05,.02,.27,.3,.18,mats.cyan);
-}
-const shoes=[];
-for(let side of [-1,1]){
-  const shoe=box(body,side*.35,.13,-.18,.58,.3,.95,mats.orange);
-  shoes.push(shoe);
-  box(body,side*.35,.29,-.35,.58,.1,.28,mats.white);
-}
-avatar.position.set(0,groundHeight(0,0),0);
 
-/* ----------------------- COLLECTIBLES ----------------------- */
+// Arms and legs
+for(const side of [-1,1]){
+ const arm=cylinder(body,side*.72,1.75,-.02,.18,.2,.95,mats.blue);
+ arm.rotation.z=side*.22;
+ sphere(body,side*.78,1.25,-.05,.23,mats.white);
+ cylinder(body,side*.35,.55,0,.22,.23,.85,mats.blue);
+ cylinder(body,side*.35,1.05,.02,.27,.3,.18,mats.cyan);
+ box(body,side*.35,.13,-.18,.58,.3,.95,mats.orange);
+ box(body,side*.35,.29,-.35,.58,.1,.28,mats.white);
+}
+avatar.position.set(0,groundHeight(0,0)+3,0);
 
-const collectibles=[];
-function makeRing(x,y,z) {
-  const m=new THREE.Mesh(new THREE.TorusGeometry(.48,.12,8,18),mats.gold);
-  m.position.set(x,y,z);m.castShadow=true;world.add(m);
-  collectibles.push({mesh:m,type:"ring",active:true});
+/* ================= COLLECTIBLES ================= */
+
+function makeRing(parent,x,y,z) {
+ const m=new THREE.Mesh(new THREE.TorusGeometry(.48,.12,8,18),mats.gold);
+ m.position.set(x,y,z);parent.add(m);
+ collectibles.push({mesh:m,type:"ring",active:true,parent});
 }
 function makeCore(x,y,z) {
-  const m=new THREE.Mesh(new THREE.OctahedronGeometry(.8,0),mats.cyan);
-  m.position.set(x,y,z);m.rotation.z=.3;world.add(m);
-  collectibles.push({mesh:m,type:"core",active:true});
+ const m=new THREE.Mesh(new THREE.OctahedronGeometry(.8),mats.cyan);
+ m.position.set(x,y,z);world.add(m);
+ collectibles.push({mesh:m,type:"core",active:true,parent:world});
 }
 for(let i=0;i<85;i++){
-  const a=i*.48,r=10+(i%6)*2.2;
-  const x=Math.cos(a)*r,z=Math.sin(a)*r;
-  makeRing(x,groundHeight(x,z)+2.2,z);
+ const a=i*.48,r=10+(i%6)*2.2;
+ const x=Math.cos(a)*r,z=Math.sin(a)*r;
+ makeRing(world,x,groundHeight(x,z)+2.2,z);
 }
-const coreSpots=[[-22,0,-25],[24,0,-32],[-40,0,35],[42,0,28],[0,0,65]];
-coreSpots.forEach(([x,_,z])=>makeCore(x,groundHeight(x,z)+2.2,z));
+[[-22,-25],[24,-32],[-40,35],[42,28],[0,65]].forEach(([x,z])=>{
+ makeCore(x,groundHeight(x,z)+2.2,z);
+});
 
-/* ----------------------- PLATFORMS AND SPRINGS ----------------------- */
+/* ================= PLATFORMS ================= */
 
-const platforms=[];
 for(let i=0;i<8;i++){
-  const x=Math.sin(i*1.4)*35,z=-25-i*13,y=8+(i%3)*3;
-  const p=box(world,x,y,z,9,1,8,mats.stone);
-  platforms.push({mesh:p,x,y,z});
-  for(let j=0;j<3;j++)makeRing(x-2+j*2,y+1.5,z);
+ const x=Math.sin(i*1.4)*35,z=-25-i*13,y=8+(i%3)*3;
+ const p=box(world,x,y,z,9,1,8,mats.stone);
+ platforms.push({mesh:p,x,y,z});
+ for(let j=0;j<3;j++)makeRing(world,x-2+j*2,y+1.5,z);
 }
-const springs=[];
 for(let i=0;i<4;i++){
-  const x=(i-1.5)*12,z=-35-i*15,y=groundHeight(x,z);
-  const m=cylinder(world,x,y+.45,z,1.2,1.2,.9,mats.orange,16);
-  springs.push({mesh:m,x,y,z});
+ const x=(i-1.5)*12,z=-35-i*15,y=groundHeight(x,z);
+ const m=cylinder(world,x,y+.45,z,1.2,1.2,.9,mats.orange,16);
+ springs.push({mesh:m,x,y,z});
 }
 
-/* ----------------------- CAVE ENTRANCE ----------------------- */
+/* ================= PORTAL ================= */
 
-// A glowing portal on the island transports Volt into the cave.
 const portalGroup=new THREE.Group();
 world.add(portalGroup);
 portalGroup.position.set(0,groundHeight(0,-95)+3,-95);
+
 const portalFrame=new THREE.Mesh(
-  new THREE.TorusGeometry(4, .45, 12, 36),
-  mats.cyan
+ new THREE.TorusGeometry(4,.45,12,36),mats.cyan
 );
-portalFrame.rotation.y=0;
 portalGroup.add(portalFrame);
+
 const portalCore=new THREE.Mesh(
-  new THREE.CircleGeometry(3.55,32),
-  new THREE.MeshBasicMaterial({color:0x174d83,transparent:true,opacity:.7,side:THREE.DoubleSide})
+ new THREE.CircleGeometry(3.55,32),
+ new THREE.MeshBasicMaterial({color:0x174d83,transparent:true,opacity:.7,side:THREE.DoubleSide})
 );
 portalCore.position.z=-.1;
 portalGroup.add(portalCore);
-for(let i=0;i<5;i++){
-  const crystal=cone(portalGroup,Math.cos(i*1.25)*4.4,Math.sin(i*1.25)*4.4,0,.45,1.8,mats.crystal);
-  crystal.rotation.z=i*.4;
-}
-box(world,-5,groundHeight(0,-95)+.2,-101,2,.5,12,mats.stone);
-box(world,5,groundHeight(0,-95)+.2,-101,2,.5,12,mats.stone);
 
-/* ----------------------- CAVE WORLD ----------------------- */
+for(let i=0;i<5;i++){
+ const c=cone(portalGroup,Math.cos(i*1.25)*4.4,Math.sin(i*1.25)*4.4,0,.45,1.8,mats.crystal);
+ c.rotation.z=i*.4;
+}
+
+/* ================= CAVE ================= */
 
 const caveFloorY=-12;
 const caveSpawn={x:0,y:caveFloorY+3,z:-245};
 
 const caveFloor=new THREE.Mesh(
-  new THREE.PlaneGeometry(180,210,1,1).rotateX(-Math.PI/2),
-  mats.darkRock
+ new THREE.PlaneGeometry(180,210).rotateX(-Math.PI/2),
+ mats.darkRock
 );
 caveFloor.position.set(0,caveFloorY,-280);
 cave.add(caveFloor);
 
-// Cave walls and ceiling: overlapping rock formations.
 function caveRock(x,y,z,sx,sy,sz) {
-  const m=sphere(cave,x,y,z,1,mats.darkRock,[sx,sy,sz]);
-  m.rotation.set(Math.random(),Math.random(),Math.random());
-  return m;
+ const m=sphere(cave,x,y,z,1,mats.darkRock,[sx,sy,sz]);
+ m.rotation.set(Math.random(),Math.random(),Math.random());
+ return m;
 }
 caveRock(0,13,-280,92,18,115);
-for(let side of [-1,1]){
-  for(let i=0;i<16;i++){
-    caveRock(side*(39+Math.random()*8),-2+Math.random()*10,-190-i*12,5,10+Math.random()*8,8);
-  }
+
+for(const side of [-1,1]){
+ for(let i=0;i<16;i++){
+  caveRock(side*(39+Math.random()*8),-2+Math.random()*10,-190-i*12,5,10+Math.random()*8,8);
+ }
 }
 for(let i=0;i<25;i++){
-  caveRock((Math.random()-.5)*70,12+Math.random()*10,-195-Math.random()*165,4+Math.random()*5,3+Math.random()*5,5+Math.random()*6);
+ caveRock((Math.random()-.5)*70,12+Math.random()*10,-195-Math.random()*165,4+Math.random()*5,3+Math.random()*5,5+Math.random()*6);
 }
 
-// Crystal clusters
 function crystalCluster(x,y,z,color=0x43eaff,scale=1) {
-  const material=new THREE.MeshStandardMaterial({
-    color,emissive:color,emissiveIntensity:1.8,metalness:.2,roughness:.22
-  });
-  for(let i=0;i<5;i++){
-    const m=new THREE.Mesh(new THREE.OctahedronGeometry(.8+Math.random()*.8,0),material);
-    m.position.set(x+(Math.random()-.5)*2,y+Math.random()*1.6,z+(Math.random()-.5)*2);
-    m.scale.set(.65*scale,1.7*scale,.65*scale);
-    m.rotation.z=(Math.random()-.5)*.5;
-    cave.add(m);
-  }
-  const light=new THREE.PointLight(color,1.3,18);
-  light.position.set(x,y+2,z);cave.add(light);
+ const material=new THREE.MeshStandardMaterial({
+  color,emissive:color,emissiveIntensity:1.8,metalness:.2,roughness:.22
+ });
+ for(let i=0;i<5;i++){
+  const m=new THREE.Mesh(new THREE.OctahedronGeometry(.8+Math.random()*.8),material);
+  m.position.set(x+(Math.random()-.5)*2,y+Math.random()*1.6,z+(Math.random()-.5)*2);
+  m.scale.set(.65*scale,1.7*scale,.65*scale);
+  m.rotation.z=(Math.random()-.5)*.5;
+  cave.add(m);
+ }
+ const light=new THREE.PointLight(color,1.3,18);
+ light.position.set(x,y+2,z);
+ cave.add(light);
 }
 for(let i=0;i<30;i++){
-  crystalCluster((Math.random()-.5)*68,caveFloorY+1,-190-Math.random()*180,
-    i%3===0?0xb44cff:0x43eaff,.7+Math.random()*.7);
+ crystalCluster((Math.random()-.5)*68,caveFloorY+1,-190-Math.random()*180,
+  i%3===0?0xb44cff:0x43eaff,.7+Math.random()*.7);
 }
 
-// Underground pools
+// Pools
 const poolMat=new THREE.MeshStandardMaterial({color:0x087fba,transparent:true,opacity:.72,metalness:.3,roughness:.15});
 for(let i=0;i<4;i++){
-  const pool=new THREE.Mesh(new THREE.CircleGeometry(5+i%2*2,32),poolMat);
-  pool.rotation.x=-Math.PI/2;
-  pool.position.set(-28+i*18,caveFloorY+.08,-225-i*26);
-  cave.add(pool);
+ const pool=new THREE.Mesh(new THREE.CircleGeometry(5+i%2*2,32),poolMat);
+ pool.rotation.x=-Math.PI/2;
+ pool.position.set(-28+i*18,caveFloorY+.08,-225-i*26);
+ cave.add(pool);
 }
 
-// Cave walkway platforms
+// Elevated cave walkways
 for(let i=0;i<7;i++){
-  const x=(i%2===0?-1:1)*15;
-  const z=-235-i*17;
-  const y=caveFloorY+4+(i%3)*2;
-  const p=box(cave,x,y,z,12,1.2,10,mats.stone);
-  for(let j=0;j<3;j++){
-    const ring=new THREE.Mesh(new THREE.TorusGeometry(.4,.1,8,16),mats.gold);
-    ring.position.set(x-2+j*2,y+1.2,z);cave.add(ring);
-    collectibles.push({mesh:ring,type:"ring",active:true,group:cave});
-  }
+ const x=i%2===0?-15:15;
+ const z=-235-i*17;
+ const y=caveFloorY+4+(i%3)*2;
+ box(cave,x,y,z,12,1.2,10,mats.stone);
+ for(let j=0;j<3;j++)makeRing(cave,x-2+j*2,y+1.2,z);
 }
 
-// Cave treasure rooms
-const treasureChests=[];
+/* ================= TREASURE CHESTS ================= */
+
 function makeChest(x,z) {
-  const g=new THREE.Group();
-  g.position.set(x,caveFloorY+.1,z);
-  cave.add(g);
-  box(g,0,.65,0,2.5,1.3,1.8,mats.wood);
-  box(g,0,1.35,0,2.6,.35,1.9,mats.gold);
-  box(g,0,1.05,-.94,2.1,.18,.1,mats.gold);
-  const glow=sphere(g,0,1.1,-.1,.35,mats.cyan);
-  treasureChests.push({group:g,opened:false});
+ const g=new THREE.Group();
+ g.position.set(x,caveFloorY+.1,z);
+ cave.add(g);
+ box(g,0,.65,0,2.5,1.3,1.8,mats.wood);
+ box(g,0,1.35,0,2.6,.35,1.9,mats.gold);
+ box(g,0,1.05,-.94,2.1,.18,.1,mats.gold);
+ sphere(g,0,1.1,-.1,.35,mats.cyan);
+ treasureChests.push({group:g,opened:false});
 }
 makeChest(-28,-305);
 makeChest(29,-340);
 makeChest(0,-385);
 
-// Cave checkpoints
-const caveCheckpoints=[];
-function makeCheckpoint(parent,x,y,z,label) {
-  const g=new THREE.Group();g.position.set(x,y,z);parent.add(g);
-  cylinder(g,0,1,0,.45,.55,2,mats.stone);
-  const crystal=new THREE.Mesh(new THREE.OctahedronGeometry(.85),mats.cyan);
-  crystal.position.y=2.4;g.add(crystal);
-  const light=new THREE.PointLight(0x43eaff,2,18);
-  light.position.y=2.4;g.add(light);
-  caveCheckpoints.push({group:g,label,x,y,z,parent});
+/* ================= CHECKPOINTS ================= */
+
+function makeCheckpoint(x,y,z,label) {
+ const g=new THREE.Group();
+ g.position.set(x,y,z);
+ cave.add(g);
+ cylinder(g,0,1,0,.45,.55,2,mats.stone);
+ const crystal=new THREE.Mesh(new THREE.OctahedronGeometry(.85),mats.cyan);
+ crystal.position.y=2.4;
+ g.add(crystal);
+ const light=new THREE.PointLight(0x43eaff,2,18);
+ light.position.y=2.4;
+ g.add(light);
+ caveCheckpoints.push({group:g,label});
 }
-makeCheckpoint(cave,0,caveFloorY,-245,"Cave Entrance");
-makeCheckpoint(cave,0,caveFloorY,-330,"Crystal Depths");
+makeCheckpoint(0,caveFloorY,-245,"Cave Entrance");
+makeCheckpoint(0,caveFloorY,-330,"Crystal Depths");
 
-/* ----------------------- ENEMIES ----------------------- */
+/* ================= ENEMIES ================= */
 
-const enemies=[];
 function makeSlime(x,z,type="normal",parent=world) {
-  const isCrystal=type==="crystal";
-  const material=isCrystal?mats.purple:
-    type==="tank"?mat(0x4778ce):type==="rapid"?mat(0xe6b62b):
-    type==="armored"?mat(0x59616e):mats.slime;
-  const g=new THREE.Group();
-  g.position.set(x,parent===world?groundHeight(x,z):caveFloorY,z);
-  parent.add(g);
-  const core=sphere(g,0,.8,0,.9,material,[1,.85,1]);
-  sphere(g,-.3,1.1,-.65,.12,mats.white);
-  sphere(g,.3,1.1,-.65,.12,mats.white);
-  sphere(g,-.3,1.1,-.76,.055,mats.black);
-  sphere(g,.3,1.1,-.76,.055,mats.black);
-  if(isCrystal){
-    for(let i=0;i<5;i++){
-      const shard=cone(g,(i-2)*.3,1.55,.1,.25,.8,mats.crystal);
-      shard.rotation.x=.3;
-    }
+ const isCrystal=type==="crystal";
+ const material=isCrystal?mats.purple:
+  type==="tank"?materialColor(0x4778ce):
+  type==="rapid"?materialColor(0xe6b62b):
+  type==="armored"?materialColor(0x59616e):mats.slime;
+
+ const g=new THREE.Group();
+ g.position.set(x,parent===world?groundHeight(x,z):caveFloorY,z);
+ parent.add(g);
+ const core=sphere(g,0,.8,0,.9,material,[1,.85,1]);
+ sphere(g,-.3,1.1,-.65,.12,mats.white);
+ sphere(g,.3,1.1,-.65,.12,mats.white);
+ sphere(g,-.3,1.1,-.76,.055,mats.black);
+ sphere(g,.3,1.1,-.76,.055,mats.black);
+
+ if(isCrystal){
+  for(let i=0;i<5;i++){
+   const shard=cone(g,(i-2)*.3,1.55,.1,.25,.8,mats.crystal);
+   shard.rotation.x=.3;
   }
-  enemies.push({
-    group:g,core,type,hp:isCrystal?7:type==="tank"?8:4,
-    speed:isCrystal?4:type==="rapid"?8:3,
-    parent,originX:x,originZ:z,shot:2+Math.random()*2,
-    active:true
-  });
+ }
+ enemies.push({
+  group:g,core,type,hp:isCrystal?7:type==="tank"?8:4,
+  speed:isCrystal?4:type==="rapid"?8:3,
+  parent,shot:2+Math.random()*2,active:true
+ });
 }
+function materialColor(c){return material(c);}
 makeSlime(-14,-20);
 makeSlime(17,-45,"tank");
 makeSlime(-32,45,"rapid");
@@ -448,518 +471,543 @@ makeSlime(35,42,"armored");
 makeSlime(-20,-280,"crystal",cave);
 makeSlime(24,-320,"crystal",cave);
 
-/* ----------------------- BOSS CREATION ----------------------- */
+/* ================= BOSSES ================= */
 
 function makeBoss(name,x,y,z,parent,color,hp) {
-  const g=new THREE.Group();g.position.set(x,y,z);parent.add(g);
-  sphere(g,0,2,0,2.1,mat(color,{metalness:.3,roughness:.35}));
-  sphere(g,0,4.1,0,1.2,mat(color,{metalness:.4}));
-  for(let side of [-1,1]){
-    box(g,side*2.2,2.4,0,.8,3.1,.9,mats.darkRock);
-    sphere(g,side*.45,4.35,-1.0,.22,mats.cyan);
-    cone(g,side*1.4,5.3,.2,.7,1.8,mats.crystal);
-  }
-  const bossLight=new THREE.PointLight(color,2,35);
-  bossLight.position.set(0,4,0);g.add(bossLight);
-  return {name,group:g,hp,maxHp:hp,active:false,shot:2.5,phase:1,parent};
+ const g=new THREE.Group();
+ g.position.set(x,y,z);
+ parent.add(g);
+ sphere(g,0,2,0,2.1,material(color,{metalness:.3,roughness:.35}));
+ sphere(g,0,4.1,0,1.2,material(color,{metalness:.4}));
+ for(const side of [-1,1]){
+  box(g,side*2.2,2.4,0,.8,3.1,.9,mats.darkRock);
+  sphere(g,side*.45,4.35,-1,.22,mats.cyan);
+  cone(g,side*1.4,5.3,.2,.7,1.8,mats.crystal);
+ }
+ const light=new THREE.PointLight(color,2,35);
+ light.position.set(0,4,0);
+ g.add(light);
+ return {name,group:g,hp,maxHp:hp,active:false,shot:2.5,phase:1,parent};
 }
 const titan=makeBoss("TITAN GUARDIAN",0,groundHeight(0,0),-115,world,0x526f85,30);
 const guardian=makeBoss("CRYSTAL GUARDIAN",0,caveFloorY,-390,cave,0x762cbb,45);
 
-/* ----------------------- PROJECTILES ----------------------- */
+/* ================= PROJECTILES ================= */
 
-const projectiles=[];
-function projectile(parent,x,y,z,color,speed,damage,target="player",kind="orb") {
-  const m=sphere(parent,x,y,z,kind==="shard"?.5:.32,mat(color,{emissive:color,emissiveIntensity:1.5}));
-  projectiles.push({mesh:m,velocity:new THREE.Vector3(),speed,damage,target,life:5,kind,bounces:0});
-  return m;
+function projectile(parent,x,y,z,color,damage,target="player",kind="orb") {
+ const m=sphere(parent,x,y,z,kind==="shard"?.5:.32,
+  material(color,{emissive:color,emissiveIntensity:1.5}));
+ const p={mesh:m,velocity:new THREE.Vector3(),damage,target,life:5,kind,bounces:0};
+ projectiles.push(p);
+ return p;
 }
-function shootAtPlayer(boss,parent,damage=8,color=0x43eaff,kind="orb") {
-  const origin=boss.group.position.clone().add(new THREE.Vector3(0,3,0));
-  const target=avatar.position.clone();
-  if(region==="Cavern")target.y+=caveFloorY;
-  const dir=target.sub(origin).normalize();
-  const p=projectile(parent,origin.x,origin.y,origin.z,color,18,damage,"player",kind);
-  p.userData.direction=dir;
+function damagePlayer(amount) {
+ if(invulnerable>0||gameOver)return;
+ health=Math.max(0,health-amount);
+ invulnerable=1.1;
+ velocityY=Math.max(velocityY,5);
+ if(health<=0){
+  gameOver=true;
+  showMessage("Volt has fallen! Press ENTER to return to your checkpoint.",999);
+ }
 }
 
-/* ----------------------- PLAYER ABILITIES ----------------------- */
+/* ================= ABILITIES ================= */
 
-let velocityY=0,grounded=false,doubleJump=true;
-let dashTime=0,homingTime=0,energyShotCooldown=0;
-let superCooldown=0;
-const playerShots=[];
 function shootEnergy() {
-  if(energyShotCooldown>0)return;
-  energyShotCooldown=.45;
-  const dir=new THREE.Vector3(-Math.sin(yaw),0,-Math.cos(yaw));
-  const m=sphere(world,avatar.position.x,avatar.position.y+2,avatar.position.z,.25,mats.cyan);
-  playerShots.push({mesh:m,dir:dir.multiplyScalar(32),life:2});
+ if(energyShotCooldown>0)return;
+ energyShotCooldown=.45;
+ const dir=new THREE.Vector3(-Math.sin(yaw),0,-Math.cos(yaw));
+ const m=sphere(world,avatar.position.x,avatar.position.y+2,avatar.position.z,.25,mats.cyan);
+ playerShots.push({mesh:m,dir:dir.multiplyScalar(32),life:2});
 }
 function doSuperBoost() {
-  if(boostEnergy<100||superCooldown>0||superBoostTime>0)return;
-  boostEnergy=0;superBoostTime=5;superCooldown=12;
-  showMessage("SUPER BOOST!",2);
-}
-function damagePlayer(amount,knock=null) {
-  if(invulnerable>0||gameOver)return;
-  health=Math.max(0,health-amount);
-  invulnerable=1.1;
-  if(knock)velocityY=Math.max(velocityY,5);
-  if(health<=0){
-    gameOver=true;
-    showMessage("Volt has fallen! Press ENTER to return to your checkpoint.",999);
-  }
+ if(boostEnergy<100||superCooldown>0||superBoostTime>0)return;
+ boostEnergy=0;
+ superBoostTime=5;
+ superCooldown=12;
+ showMessage("SUPER BOOST!",2);
 }
 
-/* ----------------------- INPUT ----------------------- */
+/* ================= MOUSE AND KEYBOARD ================= */
 
-addEventListener("keydown",e=>{
-  keys[e.code]=true;
-  if(["Space","ArrowUp","ArrowDown","ArrowLeft","ArrowRight"].includes(e.code))e.preventDefault();
-  if(e.code==="Escape"){
-    paused=!paused;
-    document.getElementById("pause").style.display=paused?"grid":"none";
-    if(paused&&document.pointerLockElement)document.exitPointerLock();
-  }
-  if(e.code==="Space"&&!e.repeat){
-    if(grounded){velocityY=13;grounded=false;doubleJump=true;}
-    else if(doubleJump){velocityY=11;doubleJump=false;}
-  }
-  if(e.code==="KeyE"&&!e.repeat){
-    dashTime=.28;
-    velocityY=Math.max(velocityY,1);
-  }
-  if(e.code==="KeyQ")shootEnergy();
-  if(e.code==="KeyR")doSuperBoost();
-  if(e.code==="Enter"&&gameOver)respawn();
+// Mouse look works by dragging. No pointer lock required.
+renderer.domElement.style.cursor="grab";
+renderer.domElement.addEventListener("contextmenu",e=>e.preventDefault());
+
+renderer.domElement.addEventListener("mousedown",e=>{
+ if(e.button!==0||paused||gameOver)return;
+ dragging=true;
+ lastMouseX=e.clientX;
+ lastMouseY=e.clientY;
+ renderer.domElement.style.cursor="grabbing";
 });
-addEventListener("keyup",e=>keys[e.code]=false);
-renderer.domElement.addEventListener("click",()=>{
-  if(!paused&&!gameOver)renderer.domElement.requestPointerLock?.();
-});
-addEventListener("pointerlockchange",()=>{
-  mouseLocked=document.pointerLockElement===renderer.domElement;
+addEventListener("mouseup",()=>{
+ dragging=false;
+ renderer.domElement.style.cursor="grab";
 });
 addEventListener("mousemove",e=>{
-  if(!mouseLocked)return;
-  yaw-=e.movementX*.0025;
-  pitch=Math.max(-.55,Math.min(.35,pitch-e.movementY*.0018));
+ if(!dragging||paused||gameOver)return;
+ const dx=e.clientX-lastMouseX;
+ const dy=e.clientY-lastMouseY;
+ lastMouseX=e.clientX;
+ lastMouseY=e.clientY;
+ yaw-=dx*.004;
+ pitch=THREE.MathUtils.clamp(pitch+dy*.003,-.65,.45);
 });
+
+addEventListener("keydown",e=>{
+ keys[e.code]=true;
+ if(["Space","ArrowUp","ArrowDown","ArrowLeft","ArrowRight"].includes(e.code))e.preventDefault();
+
+ if(e.code==="Escape"){
+  paused=!paused;
+  document.getElementById("pause").style.display=paused?"grid":"none";
+  dragging=false;
+ }
+ if(e.code==="Space"&&!e.repeat){
+  if(grounded){
+   velocityY=13;grounded=false;doubleJump=true;
+  }else if(doubleJump){
+   velocityY=11;doubleJump=false;
+  }
+ }
+ if(e.code==="KeyE"&&!e.repeat){
+  dashTime=.28;
+  velocityY=Math.max(velocityY,1);
+ }
+ if(e.code==="KeyQ")shootEnergy();
+ if(e.code==="KeyR")doSuperBoost();
+ if(e.code==="Enter"&&gameOver)respawn();
+});
+addEventListener("keyup",e=>keys[e.code]=false);
+
 document.getElementById("resume").onclick=()=>{
-  paused=false;document.getElementById("pause").style.display="none";
+ paused=false;
+ document.getElementById("pause").style.display="none";
 };
 
-/* ----------------------- REGION SWITCHING ----------------------- */
+/* ================= REGION SWITCHING ================= */
 
 function enterCave() {
-  region="Cavern";
-  avatar.position.set(caveSpawn.x,caveSpawn.y,caveSpawn.z);
-  caveGuardianActive=false;
-  checkpoint={...caveSpawn,name:"Cave Entrance"};
-  showMessage("THE LOST CRYSTAL CAVERN",4);
+ region="Cavern";
+ avatar.position.set(caveSpawn.x,caveSpawn.y,caveSpawn.z);
+ checkpoint={...caveSpawn,name:"Cave Entrance"};
+ showMessage("THE LOST CRYSTAL CAVERN",4);
 }
 function leaveCave() {
-  region="Island";
-  avatar.position.set(0,groundHeight(0,-88)+3,-88);
-  checkpoint={x:0,y:groundHeight(0,-88)+3,z:-88,name:"Island Portal"};
-  showMessage("Back on the island!",3);
+ region="Island";
+ avatar.position.set(0,groundHeight(0,-88)+3,-88);
+ checkpoint={x:0,y:groundHeight(0,-88)+3,z:-88,name:"Island Portal"};
+ showMessage("Back on the island!",3);
 }
 function respawn() {
-  health=100;gameOver=false;
-  avatar.position.set(checkpoint.x,checkpoint.y,checkpoint.z);
-  velocityY=0;invulnerable=2;
-  showMessage("Checkpoint restored!",3);
+ health=100;gameOver=false;
+ avatar.position.set(checkpoint.x,checkpoint.y,checkpoint.z);
+ velocityY=0;invulnerable=2;
+ showMessage("Checkpoint restored!",3);
 }
 
-/* ----------------------- COLLISION HELPERS ----------------------- */
+/* ================= PLAYER UPDATE ================= */
 
 function currentGround(x,z) {
-  return region==="Island"?groundHeight(x,z):caveFloorY;
+ return region==="Island"?groundHeight(x,z):caveFloorY;
 }
-function currentParent() {return region==="Island"?world:cave;}
-function distXZ(a,b) {
-  return Math.hypot(a.x-b.x,a.z-b.z);
+function currentParent() {
+ return region==="Island"?world:cave;
 }
-
-/* ----------------------- GAME LOOP ----------------------- */
-
-const cameraTarget=new THREE.Vector3();
-const cameraDesired=new THREE.Vector3();
-let lastTime=0;
-
 function updatePlayer(dt) {
-  const forward=(keys.KeyW||keys.ArrowUp?1:0)-(keys.KeyS||keys.ArrowDown?1:0);
-  const side=(keys.KeyD||keys.ArrowRight?1:0)-(keys.KeyA||keys.ArrowLeft?1:0);
-  const moving=forward!==0||side!==0;
-  const speed=superBoostTime>0?68:(keys.ShiftLeft||keys.ShiftRight?32:17);
-  const dir=new THREE.Vector3(-Math.sin(yaw),0,-Math.cos(yaw));
-  const right=new THREE.Vector3(Math.cos(yaw),0,-Math.sin(yaw));
-  const move=new THREE.Vector3();
-  move.addScaledVector(dir,forward);
-  move.addScaledVector(right,side);
-  if(move.lengthSq()>0)move.normalize();
+ const forward=(keys.KeyW||keys.ArrowUp?1:0)-(keys.KeyS||keys.ArrowDown?1:0);
+ const side=(keys.KeyD||keys.ArrowRight?1:0)-(keys.KeyA||keys.ArrowLeft?1:0);
+ const moving=forward!==0||side!==0;
+ const speed=superBoostTime>0?68:
+  (keys.ShiftLeft||keys.ShiftRight?32:17);
 
-  const multiplier=dashTime>0?2.5:1;
-  avatar.position.x+=move.x*speed*multiplier*dt;
-  avatar.position.z+=move.z*speed*multiplier*dt;
+ const dir=new THREE.Vector3(-Math.sin(yaw),0,-Math.cos(yaw));
+ const right=new THREE.Vector3(Math.cos(yaw),0,-Math.sin(yaw));
+ const move=new THREE.Vector3();
+ move.addScaledVector(dir,forward);
+ move.addScaledVector(right,side);
+ if(move.lengthSq()>0)move.normalize();
 
-  if(moving){
-    avatar.rotation.y=yaw;
-    body.rotation.z=Math.sin(performance.now()*.014)*.06;
+ const multiplier=dashTime>0?2.5:1;
+ avatar.position.x+=move.x*speed*multiplier*dt;
+ avatar.position.z+=move.z*speed*multiplier*dt;
+
+ if(moving){
+  avatar.rotation.y=yaw;
+  body.rotation.z=Math.sin(performance.now()*.014)*.06;
+ }
+ if(dashTime>0)dashTime-=dt;
+ if(superBoostTime>0)superBoostTime-=dt;
+ if(superCooldown>0)superCooldown-=dt;
+ if(boostEnergy<100&&superBoostTime<=0)boostEnergy=Math.min(100,boostEnergy+dt*9);
+
+ if(region==="Island"){
+  avatar.position.x=THREE.MathUtils.clamp(avatar.position.x,-160,160);
+  avatar.position.z=THREE.MathUtils.clamp(avatar.position.z,-160,160);
+ }else{
+  avatar.position.x=THREE.MathUtils.clamp(avatar.position.x,-78,78);
+  avatar.position.z=THREE.MathUtils.clamp(avatar.position.z,-405,-175);
+ }
+
+ velocityY-=30*dt;
+ avatar.position.y+=velocityY*dt;
+ let floor=currentGround(avatar.position.x,avatar.position.z);
+
+ if(region==="Island"){
+  for(const p of platforms){
+   const top=p.y+.5;
+   if(Math.abs(avatar.position.x-p.x)<5&&Math.abs(avatar.position.z-p.z)<4.5&&
+    avatar.position.y>=top&&avatar.position.y+velocityY*dt<=top+1.2&&velocityY<=0){
+    floor=Math.max(floor,top);
+   }
   }
-  if(dashTime>0)dashTime-=dt;
-  if(superBoostTime>0)superBoostTime-=dt;
-  if(superCooldown>0)superCooldown-=dt;
-  if(boostEnergy<100&&superBoostTime<=0)boostEnergy=Math.min(100,boostEnergy+dt*9);
-
-  // Keep the island and cave play areas within their boundaries.
-  if(region==="Island"){
-    avatar.position.x=THREE.MathUtils.clamp(avatar.position.x,-160,160);
-    avatar.position.z=THREE.MathUtils.clamp(avatar.position.z,-160,160);
-  }else{
-    avatar.position.x=THREE.MathUtils.clamp(avatar.position.x,-78,78);
-    avatar.position.z=THREE.MathUtils.clamp(avatar.position.z,-405,-175);
+  for(const s of springs){
+   if(Math.hypot(avatar.position.x-s.x,avatar.position.z-s.z)<1.5&&
+    avatar.position.y<groundHeight(s.x,s.z)+2){
+    velocityY=23;
+    showMessage("SPRING BOOST!",1);
+   }
   }
-
-  velocityY-=30*dt;
-  avatar.position.y+=velocityY*dt;
-  let floor=currentGround(avatar.position.x,avatar.position.z);
-
-  if(region==="Island"){
-    // Platform landings
-    for(const p of platforms){
-      const m=p.mesh;
-      const top=p.y+.5;
-      if(Math.abs(avatar.position.x-p.x)<5&&Math.abs(avatar.position.z-p.z)<4.5&&
-         avatar.position.y>=top&&avatar.position.y+velocityY*dt<=top+1.2&&velocityY<=0){
-        floor=Math.max(floor,top);
-      }
-    }
-    for(const s of springs){
-      if(distXZ(avatar.position,{x:s.x,z:s.z})<1.5&&avatar.position.y<groundHeight(s.x,s.z)+2){
-        velocityY=23;showMessage("SPRING BOOST!",1);
-      }
-    }
-  }else{
-    for(let i=0;i<7;i++){
-      const x=(i%2===0?-15:15),z=-235-i*17,y=caveFloorY+4+(i%3)*2;
-      if(Math.abs(avatar.position.x-x)<6&&Math.abs(avatar.position.z-z)<5&&
-         avatar.position.y>=y+.6&&avatar.position.y+velocityY*dt<=y+.9&&velocityY<=0){
-        floor=Math.max(floor,y+.6);
-      }
-    }
+ }else{
+  for(let i=0;i<7;i++){
+   const x=i%2===0?-15:15,z=-235-i*17,y=caveFloorY+4+(i%3)*2;
+   if(Math.abs(avatar.position.x-x)<6&&Math.abs(avatar.position.z-z)<5&&
+    avatar.position.y>=y+.6&&avatar.position.y+velocityY*dt<=y+.9&&velocityY<=0){
+    floor=Math.max(floor,y+.6);
+   }
   }
+ }
 
-  if(avatar.position.y<=floor+3){
-    avatar.position.y=floor+3;
-    velocityY=0;grounded=true;doubleJump=true;
-  }else grounded=false;
+ if(avatar.position.y<=floor+3){
+  avatar.position.y=floor+3;
+  velocityY=0;grounded=true;doubleJump=true;
+ }else grounded=false;
 
-  // Cave entrance portal
-  if(region==="Island"&&distXZ(avatar.position,{x:0,z:-95})<4&&avatar.position.y<groundHeight(0,-95)+8){
-    enterCave();
-  }
-  if(region==="Cavern"&&avatar.position.z>-185&&Math.abs(avatar.position.x)<8){
-    leaveCave();
-  }
+ // Cave portal
+ if(region==="Island"&&Math.hypot(avatar.position.x,avatar.position.z+95)<4&&
+  avatar.position.y<groundHeight(0,-95)+8){
+  enterCave();
+ }
+ if(region==="Cavern"&&avatar.position.z>-185&&Math.abs(avatar.position.x)<8){
+  leaveCave();
+ }
 
-  // Homing attack: press F to lunge toward the closest enemy.
-  if(keys.KeyF&&!homingTime){
-    let nearest=null,best=30;
-    for(const e of enemies){
-      if(!e.active||e.parent!==currentParent())continue;
-      const d=avatar.position.distanceTo(e.group.position);
-      if(d<best){best=d;nearest=e;}
-    }
-    if(nearest){
-      const target=nearest.group.position.clone().add(new THREE.Vector3(0,1,0));
-      const d=target.sub(avatar.position).normalize();
-      avatar.position.addScaledVector(d,Math.min(8,best));
-      nearest.hp-=3;homingTime=.45;
-      if(nearest.hp<=0)nearest.active=false;
-    }
+ // Homing attack: tap F.
+ if(keys.KeyF&&!homingTime){
+  let nearest=null,best=30;
+  for(const e of enemies){
+   if(!e.active||e.parent!==currentParent())continue;
+   const d=avatar.position.distanceTo(e.group.position);
+   if(d<best){best=d;nearest=e;}
   }
-  if(homingTime>0)homingTime-=dt;
+  if(nearest){
+   const target=nearest.group.position.clone().add(new THREE.Vector3(0,1,0));
+   const d=target.sub(avatar.position).normalize();
+   avatar.position.addScaledVector(d,Math.min(8,best));
+   nearest.hp-=3;homingTime=.45;
+   if(nearest.hp<=0)nearest.active=false;
+  }
+ }
+ if(homingTime>0)homingTime-=dt;
 }
+
+/* ================= COLLECTIBLES ================= */
 
 function updateCollectibles(dt) {
-  for(const c of collectibles){
-    if(!c.active)continue;
-    const m=c.mesh;
-    m.rotation.y+=dt*2.5;
-    m.position.y+=Math.sin(performance.now()*.002+m.position.x)*dt*.3;
-    const player=avatar.position;
-    const d=player.distanceTo(m.getWorldPosition(new THREE.Vector3()));
-    if(d<2.1){
-      c.active=false;
-      if(c.type==="ring")rings++;
-      else cores++;
-      m.visible=false;
-    }
+ for(const c of collectibles){
+  if(!c.active)continue;
+  const m=c.mesh;
+  m.rotation.y+=dt*2.5;
+  const d=avatar.position.distanceTo(m.getWorldPosition(new THREE.Vector3()));
+  if(d<2.1){
+   c.active=false;
+   m.visible=false;
+   if(c.type==="ring")rings++;
+   else cores++;
   }
+ }
 }
+
+/* ================= ENEMIES ================= */
 
 function updateEnemies(dt) {
-  for(const e of enemies){
-    if(!e.active||e.parent!==currentParent())continue;
-    const p=avatar.position;
-    const dx=p.x-e.group.position.x,dz=p.z-e.group.position.z;
-    const d=Math.hypot(dx,dz);
-    if(d<26&&d>2){
-      e.group.position.x+=dx/d*e.speed*dt;
-      e.group.position.z+=dz/d*e.speed*dt;
-    }
-    e.group.position.y=(region==="Island"?groundHeight(e.group.position.x,e.group.position.z):caveFloorY)+Math.abs(Math.sin(performance.now()*.004))* .25;
-    e.group.rotation.y=Math.atan2(dx,dz);
-
-    e.shot-=dt;
-    if(e.shot<=0&&d<24){
-      e.shot=3.5;
-      const origin=e.group.position.clone().add(new THREE.Vector3(0,1.3,0));
-      const target=p.clone().add(new THREE.Vector3(0,1,0));
-      const direction=target.sub(origin).normalize();
-      const parent=e.parent;
-      const orb=sphere(parent,origin.x,origin.y,origin.z,.28,e.type==="crystal"?mats.purple:mats.slime);
-      // Slime projectiles are harmless; crystal orbs can hurt.
-      projectiles.push({
-        mesh:orb,velocity:direction.multiplyScalar(e.type==="crystal"?15:11),
-        speed:11,damage:e.type==="crystal"?5:0,target:"player",
-        life:4,kind:e.type==="crystal"?"bounce":"slime",bounces:0
-      });
-    }
-    if(d<2.1&&invulnerable<=0){
-      damagePlayer(7,true);
-    }
+ for(const e of enemies){
+  if(!e.active||e.parent!==currentParent())continue;
+  const p=avatar.position;
+  const dx=p.x-e.group.position.x,dz=p.z-e.group.position.z;
+  const d=Math.hypot(dx,dz);
+  if(d<26&&d>2){
+   e.group.position.x+=dx/d*e.speed*dt;
+   e.group.position.z+=dz/d*e.speed*dt;
   }
+  e.group.position.y=(region==="Island"?
+   groundHeight(e.group.position.x,e.group.position.z):caveFloorY)+
+   Math.abs(Math.sin(performance.now()*.004))*.25;
+  e.group.rotation.y=Math.atan2(dx,dz);
+
+  e.shot-=dt;
+  if(e.shot<=0&&d<24){
+   e.shot=3.5;
+   const origin=e.group.position.clone().add(new THREE.Vector3(0,1.3,0));
+   const target=p.clone().add(new THREE.Vector3(0,1,0));
+   const direction=target.sub(origin).normalize();
+   const orb=sphere(e.parent,origin.x,origin.y,origin.z,.28,
+    e.type==="crystal"?mats.purple:mats.slime);
+   projectiles.push({
+    mesh:orb,
+    velocity:direction.multiplyScalar(e.type==="crystal"?15:11),
+    damage:e.type==="crystal"?5:0,
+    target:"player",life:4,
+    kind:e.type==="crystal"?"bounce":"slime",bounces:0
+   });
+  }
+  if(d<2.1&&invulnerable<=0)damagePlayer(7);
+ }
 }
+
+/* ================= PROJECTILES ================= */
 
 function updateProjectiles(dt) {
-  for(let i=projectiles.length-1;i>=0;i--){
-    const p=projectiles[i];
-    p.life-=dt;
-    const m=p.mesh;
-    m.position.addScaledVector(p.velocity,dt);
-    if(p.kind==="bounce"&&p.life>0){
-      const floor=region==="Cavern"?caveFloorY:groundHeight(m.position.x,m.position.z);
-      if(m.position.y<floor+.5&&p.bounces<3){
-        m.position.y=floor+.5;
-        p.velocity.y=Math.abs(p.velocity.y)+5;
-        p.velocity.x*=.85;p.velocity.z*=.85;
-        p.bounces++;
-      }
-    }
-    if(p.target==="player"&&p.damage>0&&m.position.distanceTo(avatar.position.clone().add(new THREE.Vector3(0,1.5,0)))<1.5){
-      damagePlayer(p.damage,true);p.life=0;
-    }
-    if(p.life<=0){
-      p.mesh.parent.remove(p.mesh);projectiles.splice(i,1);
-    }
+ for(let i=projectiles.length-1;i>=0;i--){
+  const p=projectiles[i];
+  p.life-=dt;
+  const m=p.mesh;
+  m.position.addScaledVector(p.velocity,dt);
+
+  if(p.kind==="bounce"&&p.life>0){
+   const floor=region==="Cavern"?caveFloorY:groundHeight(m.position.x,m.position.z);
+   if(m.position.y<floor+.5&&p.bounces<3){
+    m.position.y=floor+.5;
+    p.velocity.y=Math.abs(p.velocity.y)+5;
+    p.velocity.x*=.85;p.velocity.z*=.85;
+    p.bounces++;
+   }
   }
+
+  if(p.damage>0&&m.position.distanceTo(avatar.position.clone().add(new THREE.Vector3(0,1.5,0)))<1.5){
+   damagePlayer(p.damage);
+   p.life=0;
+  }
+
+  if(p.life<=0){
+   p.mesh.parent.remove(p.mesh);
+   projectiles.splice(i,1);
+  }
+ }
 }
+
+/* ================= PLAYER SHOTS ================= */
 
 function updatePlayerShots(dt) {
-  for(let i=playerShots.length-1;i>=0;i--){
-    const s=playerShots[i];
-    s.life-=dt;s.mesh.position.addScaledVector(s.dir,dt);
-    for(const e of enemies){
-      if(e.active&&e.parent===currentParent()&&s.mesh.position.distanceTo(e.group.position.clone().add(new THREE.Vector3(0,1,0)))<1.6){
-        e.hp-=2;
-        if(e.hp<=0)e.active=false;
-        s.life=0;break;
-      }
-    }
-    for(const boss of [titan,guardian]){
-      if(boss.active&&boss.parent===currentParent()&&s.mesh.position.distanceTo(boss.group.position.clone().add(new THREE.Vector3(0,3,0)))<3){
-        boss.hp-=1;
-        s.life=0;
-      }
-    }
-    if(s.life<=0){
-      world.remove(s.mesh);cave.remove(s.mesh);
-      playerShots.splice(i,1);
-    }
+ for(let i=playerShots.length-1;i>=0;i--){
+  const s=playerShots[i];
+  s.life-=dt;
+  s.mesh.position.addScaledVector(s.dir,dt);
+
+  for(const e of enemies){
+   if(e.active&&e.parent===currentParent()&&
+    s.mesh.position.distanceTo(e.group.position.clone().add(new THREE.Vector3(0,1,0)))<1.6){
+    e.hp-=2;
+    if(e.hp<=0)e.active=false;
+    s.life=0;
+    break;
+   }
   }
+
+  for(const b of [titan,guardian]){
+   if(b.active&&b.parent===currentParent()&&
+    s.mesh.position.distanceTo(b.group.position.clone().add(new THREE.Vector3(0,3,0)))<3){
+    b.hp-=1;s.life=0;
+   }
+  }
+
+  if(s.life<=0){
+   s.mesh.parent.remove(s.mesh);
+   playerShots.splice(i,1);
+  }
+ }
 }
 
-/* ----------------------- BOSS BEHAVIOR ----------------------- */
+/* ================= BOSS AI ================= */
 
 function updateBoss(b,dt) {
-  if(!b.active)return;
-  const player=avatar.position;
-  const d=distXZ(player,b.group.position);
-  b.group.rotation.y=Math.atan2(player.x-b.group.position.x,player.z-b.group.position.z);
-  b.shot-=dt;
+ if(!b.active)return;
+ const player=avatar.position;
+ const d=Math.hypot(player.x-b.group.position.x,player.z-b.group.position.z);
+ b.group.rotation.y=Math.atan2(player.x-b.group.position.x,player.z-b.group.position.z);
+ b.shot-=dt;
 
-  if(b.name==="CRYSTAL GUARDIAN"){
-    b.phase=b.hp>30?1:b.hp>15?2:3;
+ if(b.name==="CRYSTAL GUARDIAN"){
+  b.phase=b.hp>30?1:b.hp>15?2:3;
+ }else b.phase=b.hp>15?1:2;
+
+ if(b.shot<=0&&d<70){
+  b.shot=b.name==="CRYSTAL GUARDIAN"?
+   (b.phase===1?2.2:b.phase===2?1.4:.8):2.2;
+
+  if(b.name==="CRYSTAL GUARDIAN"&&b.phase===2){
+   for(let i=-1;i<=1;i++){
+    const p=projectile(b.parent,b.group.position.x,b.group.position.y+4,b.group.position.z,0xa64aff,7);
+    const target=player.clone().add(new THREE.Vector3(i*3,1,0));
+    p.velocity=target.sub(p.mesh.position).normalize().multiplyScalar(18);
+   }
+  }else if(b.name==="CRYSTAL GUARDIAN"&&b.phase===3){
+   for(let i=0;i<5;i++){
+    const x=player.x+(Math.random()-.5)*12;
+    const z=player.z+(Math.random()-.5)*12;
+    const p=projectile(b.parent,x,15,z,0x55eaff,9,"player","shard");
+    p.velocity.set(0,-20,0);
+   }
   }else{
-    b.phase=b.hp>15?1:2;
+   const p=projectile(b.parent,b.group.position.x,b.group.position.y+3,b.group.position.z,
+    b.name==="TITAN GUARDIAN"?0x45eaff:0xb44aff,8);
+   p.velocity=player.clone().add(new THREE.Vector3(0,1,0))
+    .sub(p.mesh.position).normalize().multiplyScalar(18);
   }
+ }
 
-  if(b.shot<=0&&d<70){
-    b.shot=b.name==="CRYSTAL GUARDIAN"?(b.phase===1?2.2:b.phase===2?1.4:.8):2.2;
-    const parent=b.parent;
-    if(b.name==="CRYSTAL GUARDIAN"&&b.phase===2){
-      // Phase two: three aimed crystal orbs.
-      for(let i=-1;i<=1;i++){
-        const p=projectile(parent,b.group.position.x,b.group.position.y+4,b.group.position.z,0xa64aff,18,7,"player","orb");
-        const target=player.clone().add(new THREE.Vector3(i*3,1,0));
-        p.velocity=target.sub(p.mesh.position).normalize().multiplyScalar(18);
-      }
-    }else if(b.name==="CRYSTAL GUARDIAN"&&b.phase===3){
-      // Phase three: crystal shards rain down around Volt.
-      for(let i=0;i<5;i++){
-        const x=player.x+(Math.random()-.5)*12;
-        const z=player.z+(Math.random()-.5)*12;
-        const p=projectile(parent,x,15,z,0x55eaff,18,9,"player","shard");
-        p.velocity.set(0,-20,0);
-      }
-    }else{
-      const p=projectile(parent,b.group.position.x,b.group.position.y+3,b.group.position.z,
-        b.name==="TITAN GUARDIAN"?0x45eaff:0xb44aff,18,8,"player","orb");
-      p.velocity=player.clone().add(new THREE.Vector3(0,1,0)).sub(p.mesh.position).normalize().multiplyScalar(18);
-    }
+ if(b.hp<=0){
+  b.active=false;
+  if(b.name==="TITAN GUARDIAN"){
+   titanDefeated=true;
+   showMessage("TITAN GUARDIAN DEFEATED!",5);
+  }else{
+   guardianDefeated=true;
+   showMessage("CRYSTAL GUARDIAN DEFEATED! THE CAVERN IS YOURS!",6);
   }
-
-  if(b.hp<=0){
-    b.active=false;
-    if(b.name==="TITAN GUARDIAN"){
-      titanDefeated=true;showMessage("TITAN GUARDIAN DEFEATED!",5);
-    }else{
-      guardianDefeated=true;showMessage("CRYSTAL GUARDIAN DEFEATED! THE CAVERN IS YOURS!",6);
-    }
-    document.getElementById("bossbar").style.display="none";
-  }
+  document.getElementById("bossbar").style.display="none";
+ }
 }
 
-/* ----------------------- CHESTS AND CHECKPOINTS ----------------------- */
+/* ================= TREASURE ================= */
 
 function updateChests() {
-  for(const chest of treasureChests){
-    if(chest.opened)continue;
-    const p=chest.group.getWorldPosition(new THREE.Vector3());
-    if(avatar.position.distanceTo(p)<3.5){
-      chest.opened=true;
-      rings+=25;
-      boostEnergy=Math.min(100,boostEnergy+40);
-      chest.group.rotation.x=-.5;
-      showMessage("TREASURE FOUND! +25 RINGS",3);
-    }
+ for(const chest of treasureChests){
+  if(chest.opened)continue;
+  const p=chest.group.getWorldPosition(new THREE.Vector3());
+  if(avatar.position.distanceTo(p)<3.5){
+   chest.opened=true;
+   rings+=25;
+   boostEnergy=Math.min(100,boostEnergy+40);
+   chest.group.rotation.x=-.5;
+   showMessage("TREASURE FOUND! +25 RINGS",3);
   }
+ }
 }
 function updateCheckpoints() {
-  for(const cp of caveCheckpoints){
-    const p=cp.group.getWorldPosition(new THREE.Vector3());
-    if(avatar.position.distanceTo(p)<3.5&&checkpoint.name!==cp.label){
-      checkpoint={x:p.x,y:p.y+3,z:p.z,name:cp.label};
-      showMessage("CHECKPOINT ACTIVATED: "+cp.label,3);
-    }
+ for(const cp of caveCheckpoints){
+  const p=cp.group.getWorldPosition(new THREE.Vector3());
+  if(avatar.position.distanceTo(p)<3.5&&checkpoint.name!==cp.label){
+   checkpoint={x:p.x,y:p.y+3,z:p.z,name:cp.label};
+   showMessage("CHECKPOINT ACTIVATED: "+cp.label,3);
   }
+ }
 }
 
-/* ----------------------- HUD AND CAMERA ----------------------- */
+/* ================= CAMERA ================= */
+
+function updateCamera(dt) {
+ const distance=10;
+ const horizontal=Math.cos(pitch)*distance;
+
+ // Camera remains behind Volt and rotates with mouse yaw.
+ const desired=new THREE.Vector3(
+  avatar.position.x+Math.sin(yaw)*horizontal,
+  avatar.position.y+5-Math.sin(pitch)*distance,
+  avatar.position.z+Math.cos(yaw)*horizontal
+ );
+ camera.position.lerp(desired,1-Math.pow(.001,dt));
+
+ const target=new THREE.Vector3(
+  avatar.position.x,
+  avatar.position.y+2.2,
+  avatar.position.z
+ );
+ camera.lookAt(target);
+}
+
+/* ================= HUD ================= */
 
 function updateHUD() {
-  document.getElementById("rings").textContent=rings;
-  document.getElementById("cores").textContent=cores;
-  document.getElementById("health").textContent=health;
-  document.getElementById("boost").textContent=superBoostTime>0?"ACTIVE":
-    superCooldown>0?"RECHARGING":Math.round(boostEnergy)+"%";
-  document.getElementById("region").textContent=region;
-  document.getElementById("checkpoint").textContent=checkpoint.name;
+ document.getElementById("rings").textContent=rings;
+ document.getElementById("cores").textContent=cores;
+ document.getElementById("health").textContent=health;
+ document.getElementById("boost").textContent=superBoostTime>0?"ACTIVE":
+  superCooldown>0?"RECHARGING":Math.round(boostEnergy)+"%";
+ document.getElementById("region").textContent=region;
+ document.getElementById("checkpoint").textContent=checkpoint.name;
 
-  const boss=region==="Cavern"?guardian:titan;
-  const show=boss.active;
-  document.getElementById("bossbar").style.display=show?"block":"none";
-  if(show){
-    document.getElementById("bossname").textContent=boss.name+" — PHASE "+boss.phase;
-    document.getElementById("bossfill").style.width=Math.max(0,boss.hp/boss.maxHp*100)+"%";
-  }
-}
-function updateCamera(dt) {
-  const distance=10;
-  const horizontal=Math.cos(pitch)*distance;
-  cameraDesired.set(
-    avatar.position.x+Math.sin(yaw)*horizontal,
-    avatar.position.y+5-Math.sin(pitch)*distance,
-    avatar.position.z+Math.cos(yaw)*horizontal
-  );
-  camera.position.lerp(cameraDesired,1-Math.pow(.001,dt));
-  cameraTarget.set(avatar.position.x,avatar.position.y+2.2,avatar.position.z);
-  camera.lookAt(cameraTarget);
+ const boss=region==="Cavern"?guardian:titan;
+ document.getElementById("bossbar").style.display=boss.active?"block":"none";
+ if(boss.active){
+  document.getElementById("bossname").textContent=boss.name+" — PHASE "+boss.phase;
+  document.getElementById("bossfill").style.width=
+   Math.max(0,boss.hp/boss.maxHp*100)+"%";
+ }
 }
 
-/* ----------------------- MAIN GAME LOOP ----------------------- */
+/* ================= MAIN LOOP ================= */
 
 function animate() {
-  requestAnimationFrame(animate);
-  const dt=Math.min(clock.getDelta(),.04);
+ requestAnimationFrame(animate);
+ const dt=Math.min(clock.getDelta(),.04);
 
-  if(!paused&&!gameOver){
-    if(messageTimer>0){
-      messageTimer-=dt;
-      if(messageTimer<=0)document.getElementById("message").textContent="";
-    }
-    if(invulnerable>0)invulnerable-=dt;
-    if(energyShotCooldown>0)energyShotCooldown-=dt;
+ if(!paused&&!gameOver){
+  if(messageTimer>0){
+   messageTimer-=dt;
+   if(messageTimer<=0)document.getElementById("message").textContent="";
+  }
+  if(invulnerable>0)invulnerable-=dt;
+  if(energyShotCooldown>0)energyShotCooldown-=dt;
 
-    // Activate bosses after collecting all five island cores.
-    if(cores>=5&&!titanDefeated&&!titan.active&&region==="Island"){
-      titan.active=true;showMessage("THE TITAN GUARDIAN HAS AWAKENED!",4);
-    }
-    // Crystal Guardian appears after entering the deep cavern.
-    if(region==="Cavern"&&!guardianDefeated&&avatar.position.z<-360&&!guardian.active){
-      guardian.active=true;caveGuardianActive=true;
-      showMessage("THE CRYSTAL GUARDIAN AWAKENS!",4);
-    }
-
-    updatePlayer(dt);
-    updateCollectibles(dt);
-    updateEnemies(dt);
-    updateProjectiles(dt);
-    updatePlayerShots(dt);
-    updateChests();
-    updateCheckpoints();
-
-    updateBoss(titan,dt);
-    updateBoss(guardian,dt);
-
-    portalGroup.rotation.y+=dt*.45;
-    portalCore.material.opacity=.55+Math.sin(performance.now()*.002)*.15;
-
-    for(const s of springs)s.mesh.rotation.y+=dt;
-    for(const c of collectibles){
-      if(c.active)c.mesh.rotation.y+=dt;
-    }
-
-    // Titan and guardian only attack in their own regions.
-    if(region==="Island"&&titan.active)updateBoss(titan,dt);
-    if(region==="Cavern"&&guardian.active)updateBoss(guardian,dt);
-
-    updateCamera(dt);
-    updateHUD();
+  if(cores>=5&&!titanDefeated&&!titan.active&&region==="Island"){
+   titan.active=true;
+   showMessage("THE TITAN GUARDIAN HAS AWAKENED!",4);
+  }
+  if(region==="Cavern"&&!guardianDefeated&&avatar.position.z<-360&&!guardian.active){
+   guardian.active=true;
+   showMessage("THE CRYSTAL GUARDIAN AWAKENS!",4);
   }
 
-  // Blink Volt while temporarily invulnerable.
-  if(invulnerable>0)body.visible=Math.floor(performance.now()/100)%2===0;
-  else body.visible=true;
+  updatePlayer(dt);
+  updateCollectibles(dt);
+  updateEnemies(dt);
+  updateProjectiles(dt);
+  updatePlayerShots(dt);
+  updateChests();
+  updateCheckpoints();
 
-  renderer.render(scene,camera);
+  // Only update the active region's boss once per frame.
+  if(region==="Island")updateBoss(titan,dt);
+  else updateBoss(guardian,dt);
+
+  portalGroup.rotation.y+=dt*.45;
+  portalCore.material.opacity=.55+Math.sin(performance.now()*.002)*.15;
+  for(const s of springs)s.mesh.rotation.y+=dt;
+
+  updateCamera(dt);
+  updateHUD();
+ }
+
+ body.visible=invulnerable<=0||Math.floor(performance.now()/100)%2===0;
+ renderer.render(scene,camera);
 }
-animate();
 
-/* ----------------------- STARTUP AND RESIZE ----------------------- */
+/* ================= STARTUP ================= */
 
 camera.position.set(0,8,12);
 camera.lookAt(avatar.position);
 showMessage("Find the five energy cores. Then face the Titan!",5);
 
 addEventListener("resize",()=>{
-  camera.aspect=innerWidth/innerHeight;
-  camera.updateProjectionMatrix();
-  renderer.setSize(innerWidth,innerHeight);
+ camera.aspect=innerWidth/innerHeight;
+ camera.updateProjectionMatrix();
+ renderer.setSize(innerWidth,innerHeight);
 });
+
+animate();
 </script>
 </body>
 </html>
