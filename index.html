@@ -159,97 +159,219 @@ const ancientRing=new THREE.Mesh(new THREE.TorusGeometry(13,.7,12,64),M.cyan);
 ancientRing.position.set(0,groundHeight(0,0)+10,-90);
 scene.add(ancientRing);
 
-// VOLT CHARACTER
-const player=new THREE.Group();
-player.position.set(0,groundHeight(0,0),0);
+
+// VOLT CHARACTER 16.0 — IMPROVED 3D MODEL
+
+const player = new THREE.Group();
+player.position.set(0, groundHeight(0,0), 0);
 scene.add(player);
 
-const avatar=new THREE.Group();
+const avatar = new THREE.Group();
 player.add(avatar);
 
-// Body and torso
-const torso=sphere(0,1.55,0,.75,M.blue,avatar);
-torso.scale.set(.85,1.1,.62);
-sphere(0,1.55,-.12,.6,M.blueLight,avatar).scale.set(.78,.9,.65);
+// Materials
+const furBlue = mat(0x0874d1,.42,.05);
+const furLight = mat(0x168fe9,.4,.05);
+const furDark = mat(0x064b9a,.5,.1);
+const skin = mat(0xe6bca0,.7);
+const shoeOrange = mat(0xff781d,.3,.15);
+const shoeWhite = mat(0xf4f7fa,.35,.05);
+const shoeDark = mat(0x202d3b,.35,.3);
+const metalSilver = mat(0x8fa9bb,.25,.8);
+const eyeWhite = mat(0xffffff,.18);
+const eyeBlack = mat(0x07121c,.18);
 
-// Head
-const head=new THREE.Group();
-head.position.set(0,2.65,0);
+// Helper for smooth ellipsoids
+function ellipsoid(parent,x,y,z,sx,sy,sz,material){
+ const m = sphere(x,y,z,1,material,parent);
+ m.scale.set(sx,sy,sz);
+ return m;
+}
+
+// BODY
+const torso = ellipsoid(avatar,0,1.48,0,.66,.9,.48,furBlue);
+ellipsoid(avatar,0,1.43,-.12,.53,.72,.45,furLight);
+
+// Chest detail
+ellipsoid(avatar,0,1.35,-.43,.37,.5,.09,skin);
+
+// Neck
+cylinder(0,2.15,0,.28,.3,.4,furDark,avatar);
+
+// HEAD
+const head = new THREE.Group();
+head.position.set(0,2.55,-.04);
 avatar.add(head);
-sphere(0,0,0,.78,M.blue,head).scale.set(1,.95,.88);
+
+ellipsoid(head,0,.2,0,.77,.82,.72,furBlue);
+ellipsoid(head,0,.15,-.12,.72,.7,.68,furLight);
 
 // Muzzle
-sphere(0,-.22,-.63,.36,mat(0xb9d8ec,.55),head).scale.set(1,.65,.65);
+ellipsoid(head,0,-.25,-.61,.43,.29,.3,skin);
+ellipsoid(head,0,-.35,-.79,.2,.08,.12,mat(0x252b31));
 
-// Eyes, front faces -Z
-sphere(-.25,.14,-.67,.29,M.eye,head).scale.set(.8,1.25,.45);
-sphere(.25,.14,-.67,.29,M.eye,head).scale.set(.8,1.25,.45);
-sphere(-.21,.13,-.88,.12,M.pupil,head);
-sphere(.21,.13,-.88,.12,M.pupil,head);
-sphere(0,-.28,-.95,.075,M.black,head);
-
-// Ears
+// Eyes — custom shapes
 for(const side of [-1,1]){
- const ear=sphere(side*.58,.52,-.03,.3,M.blue,head);
- ear.scale.set(.7,1.3,.45);
- const inner=sphere(side*.58,.53,-.23,.15,M.orange,head);
- inner.scale.set(.7,1.1,.3);
+ const eye = ellipsoid(head,side*.24,.37,-.61,.23,.37,.15,eyeWhite);
+ eye.rotation.z=side*-.13;
+ ellipsoid(head,side*.21,.34,-.745,.105,.23,.07,eyeBlack);
+ ellipsoid(head,side*.19,.45,-.81,.045,.07,.025,eyeWhite);
+
+ // Eyebrows
+ const brow=box(side*.25,.73,-.57,.35,.09,.12,furDark,head);
+ brow.rotation.z=side*.12;
+
+ // Ears
+ const ear=ellipsoid(head,side*.59,.78,.02,.19,.34,.14,furBlue);
+ ear.rotation.z=side*-.3;
+ ellipsoid(head,side*.59,.79,-.105,.1,.22,.04,skin);
 }
 
-// Original swept-back crest: broad curved blue fins, not Sonic's spike layout.
-const crestGroup=new THREE.Group();
-head.add(crestGroup);
-for(let i=0;i<5;i++){
- const fin=new THREE.Mesh(
-  new THREE.ConeGeometry(.28,.95,8),
-  i%2===0?M.blue:M.blueLight
+// BACKWARD-SWEPT SPIKES
+// Volt faces toward local negative Z.
+// These cones point toward positive Z, behind his head.
+const spikeMaterial = furBlue;
+const spikeHighlight = furLight;
+
+function makeBackSpike(x,y,z,length,width,angle=0){
+ const spike = new THREE.Mesh(
+  new THREE.ConeGeometry(width,length,12),
+  spikeMaterial
  );
- fin.position.set((i-2)*.22,.55,.25+i*.12);
- fin.rotation.x=-Math.PI/2.5;
- fin.rotation.z=(i-2)*-.15;
- fin.scale.set(1,1.15,1);
- fin.castShadow=true;
- crestGroup.add(fin);
+ // Cone tip initially points upward (+Y).
+ // Rotate it so the tip points backward (+Z).
+ spike.rotation.x = Math.PI/2;
+ spike.rotation.z = angle;
+ spike.position.set(x,y,z);
+ spike.castShadow=true;
+ head.add(spike);
+
+ // Small highlight strip along the spike
+ const highlight = new THREE.Mesh(
+  new THREE.ConeGeometry(width*.3,length*.78,8),
+  spikeHighlight
+ );
+ highlight.rotation.x=Math.PI/2;
+ highlight.rotation.z=angle;
+ highlight.position.set(x-width*.18,y,z-.025);
+ head.add(highlight);
 }
-const rearCrest=new THREE.Mesh(new THREE.ConeGeometry(.45,1.25,9),M.blue);
-rearCrest.position.set(0,.35,.82);
-rearCrest.rotation.x=-Math.PI/2.1;
-rearCrest.castShadow=true;
-crestGroup.add(rearCrest);
 
-// Back energy pack
-box(0,1.65,.52,.85,.9,.38,M.dark,avatar);
-box(0,1.7,.75,.48,.55,.12,M.cyan,avatar);
+// Five main quills swept backward
+makeBackSpike(-.42,.55,.2,.95,.28,-.35);
+makeBackSpike(-.2,.76,.22,1.15,.32,-.18);
+makeBackSpike(.05,.8,.2,1.3,.34,0);
+makeBackSpike(.3,.7,.18,1.12,.3,.2);
+makeBackSpike(.5,.48,.12,.9,.25,.38);
 
-// Arms
+// Additional smaller rear quills
+makeBackSpike(-.45,.1,.35,.78,.22,-.3);
+makeBackSpike(0,.22,.45,.95,.25,0);
+makeBackSpike(.42,.1,.35,.78,.22,.3);
+
+// BACK FUR DETAILS
+for(let i=0;i<4;i++){
+ const tuft=ellipsoid(
+  avatar,
+  (i-1.5)*.2,
+  1.6,
+  .42,
+  .13,.32,.2,
+  furDark
+ );
+ tuft.rotation.x=-.3;
+}
+
+// ARMS
 const arms=[];
+const hands=[];
+
 for(const side of [-1,1]){
  const arm=new THREE.Group();
- arm.position.set(side*.72,2.0,0);
+ arm.position.set(side*.65,1.95,0);
  avatar.add(arm);
- sphere(0,-.12,0,.3,M.blueLight,arm);
- cylinder(0,-.48,0,.19,.23,.7,M.blue,arm);
- cylinder(0,-.86,0,.25,.25,.17,M.dark,arm);
- sphere(0,-1.08,-.03,.25,M.orange,arm);
- box(0,-1.08,-.22,.32,.16,.12,M.white,arm);
- const guard=cylinder(0,-.72,.02,.27,.27,.2,M.metal,arm);
+
+ ellipsoid(arm,0,-.18,0,.23,.3,.23,furBlue);
+ cylinder(0,-.53,0,.15,.19,.55,furLight,arm);
+
+ // Wrist guard
+ const guard=cylinder(0,-.83,0,.23,.23,.2,metalSilver,arm);
+ const guardBand=cylinder(0,-.84,-.02,.24,.24,.08,furDark,arm);
+
+ // Glowing guard
+ ellipsoid(arm,0,-.83,-.22,.11,.08,.04,M.cyan);
+
+ // Hand
+ const hand=new THREE.Group();
+ hand.position.set(0,-1.02,-.02);
+ arm.add(hand);
+ ellipsoid(hand,0,0,0,.22,.18,.2,skin);
+
+ // Fingers
+ for(let i=0;i<3;i++){
+  ellipsoid(hand,(i-1)*.12,-.12,-.1,.055,.12,.07,skin);
+ }
  arms.push(arm);
+ hands.push(hand);
 }
 
-// Legs and sneakers
+// LEGS
 const legs=[];
+const feet=[];
+
 for(const side of [-1,1]){
  const leg=new THREE.Group();
- leg.position.set(side*.34,.75,0);
+ leg.position.set(side*.32,.83,0);
  avatar.add(leg);
- cylinder(0,-.25,0,.18,.22,.55,M.blue,leg);
- sphere(0,-.57,0,.22,M.dark,leg);
- const shoe=sphere(0,-.8,-.2,.43,M.orange,leg);
- shoe.scale.set(1,.55,1.45);
- sphere(0,-.77,-.48,.12,M.white,leg).scale.set(1,.5,.45);
- box(0,-.94,-.2,.48,.1,.7,M.dark,leg);
+
+ ellipsoid(leg,0,-.2,0,.23,.33,.24,furBlue);
+ cylinder(0,-.48,0,.15,.18,.42,furDark,leg);
+ ellipsoid(leg,0,-.7,-.03,.2,.16,.2,furLight);
+
+ // Shoes
+ const shoe=new THREE.Group();
+ shoe.position.set(0,-.87,-.12);
+ leg.add(shoe);
+
+ ellipsoid(shoe,0,0,-.1,.35,.25,.58,shoeOrange);
+ ellipsoid(shoe,0,.12,-.13,.27,.12,.4,shoeWhite);
+ ellipsoid(shoe,0,-.18,-.12,.36,.08,.59,shoeDark);
+
+ // Shoe stripe
+ const stripe=box(0,.15,-.25,.45,.055,.09,M.cyan,shoe);
+ stripe.rotation.x=-.1;
+
+ // Sole
+ ellipsoid(shoe,0,-.2,-.12,.37,.065,.61,shoeWhite);
+
  legs.push(leg);
+ feet.push(shoe);
 }
+
+// Tail
+const tail = new THREE.Group();
+tail.position.set(0,1.15,.48);
+avatar.add(tail);
+const tailBase=ellipsoid(tail,0,0,.18,.22,.23,.35,furBlue);
+const tailTip= new THREE.Mesh(
+ new THREE.ConeGeometry(.25,.8,12),
+ furBlue
+);
+tailTip.rotation.x=Math.PI/2;
+tailTip.position.set(0,0,.55);
+tailTip.castShadow=true;
+tail.add(tailTip);
+
+// Character animation references
+const voltAnimation = {
+ legs,
+ arms,
+ hands,
+ tail,
+ head,
+ avatar
+};
+
 
 // Energy trail
 const trails=[];
