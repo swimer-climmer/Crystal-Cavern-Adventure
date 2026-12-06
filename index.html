@@ -4,15 +4,15 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Crystal Cavern Adventure 13.0</title>
+<title>Crystal Cavern Adventure 14.0</title>
 <style>
 *{box-sizing:border-box}
 body{margin:0;overflow:hidden;background:#07121c;font-family:Arial,sans-serif;color:white}
 canvas{display:block}
-#hud{position:fixed;top:12px;left:12px;z-index:5;background:#07121cbb;padding:14px 18px;border:1px solid #65eaff66;border-radius:12px;min-width:190px;line-height:1.7}
-#title{font-size:20px;font-weight:bold;color:#75f4ff}
+#hud{position:fixed;top:12px;left:12px;z-index:5;background:#07121cbb;padding:14px 18px;border:1px solid #65eaff66;border-radius:12px;min-width:210px;line-height:1.7}
+#title{font-size:18px;font-weight:bold;color:#75f4ff}
 #help{position:fixed;bottom:12px;left:12px;background:#07121ccc;padding:12px;border-radius:10px;font-size:12px;line-height:1.6}
-#message{position:fixed;top:20px;left:50%;transform:translateX(-50%);font-size:20px;font-weight:bold;color:#fff;text-shadow:0 2px 8px #000;pointer-events:none}
+#message{position:fixed;top:20px;left:50%;transform:translateX(-50%);font-size:20px;font-weight:bold;color:white;text-shadow:0 2px 8px #000;pointer-events:none}
 #start{position:fixed;inset:0;background:linear-gradient(#061322dd,#07121eee);z-index:10;display:flex;align-items:center;justify-content:center;text-align:center}
 #panel{max-width:520px;padding:30px}
 #panel h1{font-size:40px;color:#75f4ff;margin-bottom:8px}
@@ -22,8 +22,8 @@ button{padding:14px 30px;border:0;border-radius:9px;background:#27c9e8;color:#04
 </head>
 <body>
 <div id="hud">
- <div id="title">CRYSTAL CAVERN ADVENTURE</div>
- ❤️ Health: <span id="health">100</span><br>
+ <div id="title">CRYSTAL CAVERN ADVENTURE 14.0</div>
+ 🤖 Robot health: <span id="health">100</span><br>
  💎 Energy cores: <span id="cores">0</span>/5<br>
  🟡 Rings: <span id="rings">0</span><br>
  ⭐ Score: <span id="score">0</span><br>
@@ -33,7 +33,7 @@ button{padding:14px 30px;border:0;border-radius:9px;background:#27c9e8;color:#04
 <div id="crosshair">+</div>
 <div id="help">
 <b>CONTROLS</b><br>
-WASD — Move<br>
+WASD / Arrow keys — Move<br>
 Mouse — Look around<br>
 Space — Jump / Double jump<br>
 Shift — Speed boost<br>
@@ -45,24 +45,24 @@ Esc — Pause
 <div id="start">
  <div id="panel">
   <h1>CRYSTAL CAVERN</h1>
-  <h2>SLIME BALL UPDATE 13.0</h2>
+  <h2>ROBOT CAMERA UPDATE 14.0</h2>
   <p>Explore the island, collect energy cores, defeat slimes, and challenge the Titan Guardian.</p>
-  <p>Slimes now throw colorful slime balls!</p>
+  <p>Now see your robot from behind as it runs into the world!</p>
   <button id="play">PLAY GAME</button>
  </div>
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
 <script>
-(() => {
+(()=>{
 "use strict";
 
-const scene = new THREE.Scene();
-scene.background = new THREE.Color(0x83c9e8);
-scene.fog = new THREE.Fog(0x83c9e8,100,340);
+const scene=new THREE.Scene();
+scene.background=new THREE.Color(0x83c9e8);
+scene.fog=new THREE.Fog(0x83c9e8,100,340);
 
-const camera = new THREE.PerspectiveCamera(72,innerWidth/innerHeight,.1,700);
-const renderer = new THREE.WebGLRenderer({antialias:true});
+const camera=new THREE.PerspectiveCamera(72,innerWidth/innerHeight,.1,700);
+const renderer=new THREE.WebGLRenderer({antialias:true});
 renderer.setSize(innerWidth,innerHeight);
 renderer.setPixelRatio(Math.min(devicePixelRatio,2));
 renderer.shadowMap.enabled=true;
@@ -78,33 +78,33 @@ scene.add(sun);
 
 const mats={
  grass:new THREE.MeshStandardMaterial({color:0x397c48,roughness:1}),
- darkGrass:new THREE.MeshStandardMaterial({color:0x235d3a}),
  rock:new THREE.MeshStandardMaterial({color:0x536c78,roughness:.9}),
  crystal:new THREE.MeshStandardMaterial({color:0x42eaff,emissive:0x087caa,emissiveIntensity:1.5,metalness:.3,roughness:.2}),
  gold:new THREE.MeshStandardMaterial({color:0xffd447,emissive:0x805000,emissiveIntensity:.4,metalness:.6}),
  white:new THREE.MeshStandardMaterial({color:0xe7faff,roughness:.3}),
- metal:new THREE.MeshStandardMaterial({color:0x435d70,metalness:.8,roughness:.3})
+ metal:new THREE.MeshStandardMaterial({color:0x435d70,metalness:.8,roughness:.3}),
+ dark:new THREE.MeshStandardMaterial({color:0x172c3b,metalness:.7,roughness:.35}),
+ robotBlue:new THREE.MeshStandardMaterial({color:0x168bc9,metalness:.65,roughness:.3}),
+ joint:new THREE.MeshStandardMaterial({color:0x101c27,metalness:.6,roughness:.4})
 };
 
 function groundHeight(x,z){
- return Math.sin(x*.025)*2+Math.cos(z*.027)*2+
- Math.sin((x+z)*.018)*2;
+ return Math.sin(x*.025)*2+Math.cos(z*.027)*2+Math.sin((x+z)*.018)*2;
 }
-
-function makeBox(x,y,z,sx,sy,sz,mat,parent=scene){
+function box(x,y,z,sx,sy,sz,mat,parent=scene){
  const m=new THREE.Mesh(new THREE.BoxGeometry(sx,sy,sz),mat);
  m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;parent.add(m);return m;
 }
-function makeSphere(x,y,z,r,mat,parent=scene){
+function sphere(x,y,z,r,mat,parent=scene){
  const m=new THREE.Mesh(new THREE.SphereGeometry(r,16,12),mat);
  m.position.set(x,y,z);m.castShadow=true;parent.add(m);return m;
 }
-function makeCylinder(x,y,z,r1,r2,h,mat,parent=scene){
+function cylinder(x,y,z,r1,r2,h,mat,parent=scene){
  const m=new THREE.Mesh(new THREE.CylinderGeometry(r1,r2,h,12),mat);
  m.position.set(x,y,z);m.castShadow=true;parent.add(m);return m;
 }
 
-// Island terrain
+// TERRAIN
 const terrainGeo=new THREE.PlaneGeometry(500,500,100,100);
 terrainGeo.rotateX(-Math.PI/2);
 const positions=terrainGeo.attributes.position;
@@ -114,37 +114,41 @@ for(let i=0;i<positions.count;i++){
 }
 terrainGeo.computeVertexNormals();
 const terrain=new THREE.Mesh(terrainGeo,mats.grass);
-terrain.receiveShadow=true;scene.add(terrain);
+terrain.receiveShadow=true;
+scene.add(terrain);
 
-// Water
 const water=new THREE.Mesh(
  new THREE.PlaneGeometry(900,900),
  new THREE.MeshStandardMaterial({color:0x167caa,transparent:true,opacity:.75,roughness:.25})
 );
-water.rotation.x=-Math.PI/2;water.position.y=-5;scene.add(water);
+water.rotation.x=-Math.PI/2;
+water.position.y=-5;
+scene.add(water);
 
-// Forest and rocks
+// FOREST
+const trunkMat=new THREE.MeshStandardMaterial({color:0x59432e});
+const leafMat=new THREE.MeshStandardMaterial({color:0x17653b});
+const leafMat2=new THREE.MeshStandardMaterial({color:0x247a49});
 for(let i=0;i<150;i++){
  const x=(Math.random()-.5)*420,z=(Math.random()-.5)*420;
  if(Math.hypot(x,z)<20)continue;
- const y=groundHeight(x,z);
- const h=4+Math.random()*7;
- makeCylinder(x,y+h/2,z,.7,.9,h,new THREE.MeshStandardMaterial({color:0x59432e}));
- const crown=makeSphere(x,y+h+2,z,2.5+Math.random()*2,
- new THREE.MeshStandardMaterial({color:Math.random()>.5?0x17653b:0x247a49}));
+ const y=groundHeight(x,z),h=4+Math.random()*7;
+ cylinder(x,y+h/2,z,.7,.9,h,trunkMat);
+ const crown=sphere(x,y+h+2,z,2.5+Math.random()*2,Math.random()>.5?leafMat:leafMat2);
  crown.scale.y=1.2;
 }
 for(let i=0;i<85;i++){
  const x=(Math.random()-.5)*420,z=(Math.random()-.5)*420;
- const rock=makeSphere(x,groundHeight(x,z)+1,z,1+Math.random()*3,mats.rock);
+ const r=1+Math.random()*3;
+ const rock=sphere(x,groundHeight(x,z)+1,z,r,mats.rock);
  rock.scale.set(1.3,.7,1);
 }
 
-// Ancient structures
+// ANCIENT RUINS
 for(let i=0;i<8;i++){
  const a=i*Math.PI/4,x=Math.cos(a)*65,z=Math.sin(a)*65,y=groundHeight(x,z);
- makeBox(x,y+7,z,3,14,3,mats.metal);
- makeBox(x,y+14,z,6,1,6,mats.crystal);
+ box(x,y+7,z,3,14,3,mats.metal);
+ box(x,y+14,z,6,1,6,mats.crystal);
 }
 const ancientRing=new THREE.Mesh(
  new THREE.TorusGeometry(13,.7,12,64),
@@ -153,19 +157,70 @@ const ancientRing=new THREE.Mesh(
 ancientRing.position.set(0,groundHeight(0,0)+10,-90);
 scene.add(ancientRing);
 
-// Player
+// PLAYER ROBOT ROOT
 const player=new THREE.Group();
-const body=makeSphere(0,1.1,0,.85,new THREE.MeshStandardMaterial({color:0x1e9be8}),player);
-body.scale.set(.75,1.2,.6);
-makeSphere(0,2.1,0,.65,new THREE.MeshStandardMaterial({color:0x38baff}),player);
-makeSphere(-.23,2.2,.53,.09,mats.white,player);
-makeSphere(.23,2.2,.53,.09,mats.white,player);
-makeSphere(-.23,2.2,.61,.04,new THREE.MeshStandardMaterial({color:0x07121c}),player);
-makeSphere(.23,2.2,.61,.04,new THREE.MeshStandardMaterial({color:0x07121c}),player);
-const feet=[];
-for(const x of [-.45,.45])feet.push(makeBox(x,.25,0,.5,.45,.7,mats.metal,player));
 scene.add(player);
 player.position.set(0,groundHeight(0,0),0);
+
+// Visual robot is a separate group.
+// Its front is the negative Z direction.
+// This lets the camera see its BACK while it runs forward.
+const avatar=new THREE.Group();
+player.add(avatar);
+
+// Backpack / back armor
+box(0,1.75,-.48,1.15,1.25,.48,mats.dark,avatar);
+box(0,1.8,-.78,.85,.8,.25,mats.robotBlue,avatar);
+box(0,2.15,-.94,.4,.35,.12,mats.crystal,avatar);
+
+// Torso
+box(0,1.85,0,1.35,1.45,.85,mats.robotBlue,avatar);
+box(0,1.85,-.45,.75,.85,.12,mats.dark,avatar);
+box(0,1.5,-.53,.5,.18,.08,mats.crystal,avatar);
+
+// Head: face points toward negative Z
+const head=new THREE.Group();
+head.position.set(0,2.85,0);
+avatar.add(head);
+box(0,0,0,1.05,.85,.85,mats.metal,head);
+box(0,.05,-.44,.72,.32,.08,mats.dark,head);
+box(0,.05,-.50,.5,.12,.04,mats.crystal,head);
+box(-.55,-.08,0,.13,.4,.5,mats.robotBlue,head);
+box(.55,-.08,0,.13,.4,.5,mats.robotBlue,head);
+
+// Shoulder pieces
+for(const side of [-1,1]){
+ sphere(side*.86,2.35,0,.38,mats.metal,avatar);
+ box(side*.9,1.85,0,.42,.9,.48,mats.robotBlue,avatar);
+ cylinder(side*.9,1.3,0,.22,.22,.22,mats.joint,avatar);
+ box(side*.9,.95,0,.38,.48,.42,mats.metal,avatar);
+ box(side*.9,.68,-.04,.42,.18,.5,mats.dark,avatar);
+}
+
+// Legs and feet
+const legs=[];
+for(const side of [-1,1]){
+ const leg=new THREE.Group();
+ leg.position.set(side*.38,.65,0);
+ avatar.add(leg);
+ box(0,-.12,0,.42,.75,.48,mats.metal,leg);
+ sphere(0,-.52,0,.23,mats.joint,leg);
+ box(0,-.85,-.13,.55,.3,.85,mats.robotBlue,leg);
+ box(0,-.84,-.58,.42,.12,.08,mats.crystal,leg);
+ legs.push(leg);
+}
+
+// Arms can swing while running
+const arms=[];
+for(const side of [-1,1]){
+ const arm=new THREE.Group();
+ arm.position.set(side*.9,2.3,0);
+ avatar.add(arm);
+ box(0,-.35,0,.4,.75,.45,mats.robotBlue,arm);
+ sphere(0,-.78,-.02,.23,mats.joint,arm);
+ box(0,-1.02,-.05,.38,.35,.42,mats.metal,arm);
+ arms.push(arm);
+}
 
 // Collectibles
 const rings=[],cores=[];
@@ -188,7 +243,7 @@ function makeCore(x,z){
 }
 [[-75,-70],[75,-70],[-85,65],[85,65],[0,-135]].forEach(p=>makeCore(...p));
 
-// Slime creatures
+// SLIMES
 const slimes=[];
 const slimeTypes=[
  {name:"Green Slime",color:0x50e65a,hp:2,speed:5,scale:1},
@@ -196,29 +251,23 @@ const slimeTypes=[
  {name:"Rapid Slime",color:0x34d9ff,hp:2,speed:8,scale:.85},
  {name:"Armored Slime",color:0xa56bff,hp:4,speed:3.5,scale:1.2}
 ];
-
 function makeSlime(x,z,typeIndex){
- const type=slimeTypes[typeIndex];
- const g=new THREE.Group();
- const material=new THREE.MeshStandardMaterial({
-  color:type.color,roughness:.25,metalness:.05
- });
- const core=makeSphere(0,1.15,0,1,material,g);
+ const type=slimeTypes[typeIndex],g=new THREE.Group();
+ const material=new THREE.MeshStandardMaterial({color:type.color,roughness:.25});
+ const core=sphere(0,1.15,0,1,material,g);
  core.scale.set(1.15,.9,1);
- makeSphere(-.35,1.45,.72,.12,mats.white,g);
- makeSphere(.35,1.45,.72,.12,mats.white,g);
+ sphere(-.35,1.45,.72,.12,mats.white,g);
+ sphere(.35,1.45,.72,.12,mats.white,g);
  const pupil=new THREE.MeshStandardMaterial({color:0x101820});
- makeSphere(-.35,1.45,.82,.055,pupil,g);
- makeSphere(.35,1.45,.82,.055,pupil,g);
+ sphere(-.35,1.45,.82,.055,pupil,g);
+ sphere(.35,1.45,.82,.055,pupil,g);
  if(typeIndex===3){
-  for(let i=0;i<5;i++){
-   const plate=makeSphere(Math.cos(i*1.25)*.7,1.7,Math.sin(i*1.25)*.7,.27,mats.metal,g);
-  }
+  for(let i=0;i<5;i++)sphere(Math.cos(i*1.25)*.7,1.7,Math.sin(i*1.25)*.7,.27,mats.metal,g);
  }
  g.scale.setScalar(type.scale);
  g.position.set(x,groundHeight(x,z),z);
  scene.add(g);
- slimes.push({group:g,hp:type.hp,maxHp:type.hp,speed:type.speed,type:typeIndex,
+ slimes.push({group:g,hp:type.hp,speed:type.speed,type:typeIndex,
   cooldown:2+Math.random()*3,alive:true,phase:Math.random()*6});
 }
 for(let i=0;i<24;i++){
@@ -226,60 +275,55 @@ for(let i=0;i<24;i++){
  makeSlime(Math.cos(a)*r,Math.sin(a)*r,Math.floor(Math.random()*4));
 }
 
-// Titan boss
+// TITAN BOSS
 const boss=new THREE.Group();
 const bossMat=new THREE.MeshStandardMaterial({color:0x3b586c,metalness:.8,roughness:.3});
-makeSphere(0,3,0,3,bossMat,boss);
-makeSphere(0,6,0,2,mats.rock,boss);
-for(let x of [-2.2,2.2]){
- makeBox(x,3.5,0,1.5,3,1.5,mats.metal,boss);
- makeSphere(x,6.3,1.6,.35,mats.crystal,boss);
+sphere(0,3,0,3,bossMat,boss);
+sphere(0,6,0,2,mats.rock,boss);
+for(const x of [-2.2,2.2]){
+ box(x,3.5,0,1.5,3,1.5,mats.metal,boss);
+ sphere(x,6.3,1.6,.35,mats.crystal,boss);
 }
 boss.position.set(0,groundHeight(0,-180),-180);
 scene.add(boss);
 let bossHP=30,bossActive=false,bossCooldown=3;
 
-// Projectiles: slime balls
-const slimeBalls=[];
+// PROJECTILES
+const slimeBalls=[],enemyShots=[],shots=[],particles=[];
 function throwSlimeBall(slime){
  const color=slimeTypes[slime.type].color;
  const material=new THREE.MeshStandardMaterial({
-  color,roughness:.2,metalness:.05,
-  emissive:color,emissiveIntensity:.2
+  color,roughness:.2,metalness:.05,emissive:color,emissiveIntensity:.2
  });
- const ball=makeSphere(0,0,0,.48,material);
+ const ball=sphere(0,0,0,.48,material);
  ball.position.copy(slime.group.position);
  ball.position.y+=2.2;
- const direction=new THREE.Vector3().subVectors(
-  new THREE.Vector3(player.position.x,player.position.y+1,player.position.z),
-  ball.position
+ const direction=new THREE.Vector3(
+  player.position.x-ball.position.x,
+  player.position.y+1-ball.position.y,
+  player.position.z-ball.position.z
  ).normalize();
- const speed=12+slime.type*1.5;
- slimeBalls.push({mesh:ball,velocity:direction.multiplyScalar(speed),life:5});
+ slimeBalls.push({mesh:ball,velocity:direction.multiplyScalar(12+slime.type*1.5),life:5});
 }
-const enemyShots=[];
 function bossShot(){
- const ball=makeSphere(boss.position.x,boss.position.y+5,boss.position.z,.75,
- new THREE.MeshStandardMaterial({color:0xff7b3d,emissive:0xaa3100}));
+ const ball=sphere(boss.position.x,boss.position.y+5,boss.position.z,.75,
+  new THREE.MeshStandardMaterial({color:0xff7b3d,emissive:0xaa3100}));
  const d=new THREE.Vector3().subVectors(player.position,ball.position).normalize();
  enemyShots.push({mesh:ball,velocity:d.multiplyScalar(14),life:6});
 }
-
-// Player projectiles and particles
-const shots=[],particles=[];
 function energyShot(){
- const ball=makeSphere(player.position.x,player.position.y+1.5,player.position.z,.35,mats.crystal);
- const direction=new THREE.Vector3(Math.sin(yaw),0,Math.cos(yaw)).normalize();
+ const ball=sphere(player.position.x,player.position.y+1.5,player.position.z,.35,mats.crystal);
+ const direction=new THREE.Vector3(-Math.sin(yaw),0,-Math.cos(yaw)).normalize();
  shots.push({mesh:ball,velocity:direction.multiplyScalar(38),life:2});
 }
 function burst(pos,color=0xffd34d){
  for(let i=0;i<14;i++){
-  const p=makeSphere(pos.x,pos.y,pos.z,.15,
-   new THREE.MeshBasicMaterial({color}));
+  const p=sphere(pos.x,pos.y,pos.z,.15,new THREE.MeshBasicMaterial({color}));
   particles.push({mesh:p,velocity:new THREE.Vector3(
    (Math.random()-.5)*12,Math.random()*10,(Math.random()-.5)*12),life:1});
  }
 }
+let score=0;
 function defeatSlime(s){
  if(!s.alive)return;
  s.alive=false;
@@ -289,36 +333,30 @@ function defeatSlime(s){
  score+=100;
 }
 
-// Floating platforms and springs
-const platforms=[];
+// PLATFORMS AND SPRINGS
+const platforms=[],springs=[];
 for(let i=0;i<8;i++){
  const x=(i%4)*25-38,z=-30-Math.floor(i/4)*40;
  const y=groundHeight(x,z)+9;
- const mesh=makeBox(x,y,z,12,1.2,9,mats.metal);
- makeBox(x,y+.7,z,10,.3,7,mats.crystal);
- platforms.push({mesh,x,z,y});
+ box(x,y,z,12,1.2,9,mats.metal);
+ box(x,y+.7,z,10,.3,7,mats.crystal);
+ platforms.push({x,z,y});
 }
-const springs=[];
 for(let i=0;i<5;i++){
  const x=Math.cos(i*1.25)*45,z=Math.sin(i*1.25)*45;
- const y=groundHeight(x,z);
  const g=new THREE.Group();
- makeCylinder(0,.35,0,1.1,1.1,.7,mats.gold,g);
- makeCylinder(0,.9,0,.65,.65,.5,mats.crystal,g);
- g.position.set(x,y,z);scene.add(g);springs.push(g);
+ cylinder(0,.35,0,1.1,1.1,.7,mats.gold,g);
+ cylinder(0,.9,0,.65,.65,.5,mats.crystal,g);
+ g.position.set(x,groundHeight(x,z),z);
+ scene.add(g);springs.push(g);
 }
 
-// Checkpoints
-const checkpoints=[new THREE.Vector3(0,groundHeight(0,0),0)];
-let checkpoint=checkpoints[0].clone();
-
-// Controls
+// INPUT
 const keys={};
-let yaw=0,pitch=-.15,locked=false,started=false,paused=false;
-let health=100,score=0,ringCount=0,coreCount=0;
+let yaw=0,pitch=-.12,locked=false,started=false,paused=false;
+let health=100,ringCount=0,coreCount=0;
 let velocityY=0,grounded=true,jumps=0;
-let boost=0,dashTime=0,invulnerable=0;
-let jumpPressed=false;
+let dashTime=0,invulnerable=0,jumpPressed=false;
 const clock=new THREE.Clock();
 
 document.addEventListener("keydown",e=>{
@@ -331,7 +369,6 @@ document.addEventListener("keydown",e=>{
  if(e.code==="Escape"&&started)paused=!paused;
 });
 document.addEventListener("keyup",e=>keys[e.code]=false);
-
 renderer.domElement.addEventListener("click",()=>{
  if(started&&!paused)renderer.domElement.requestPointerLock();
 });
@@ -344,13 +381,13 @@ document.addEventListener("mousemove",e=>{
  pitch-=e.movementY*.002;
  pitch=THREE.MathUtils.clamp(pitch,-.8,.45);
 });
-
 document.getElementById("play").onclick=()=>{
  document.getElementById("start").style.display="none";
  started=true;
  renderer.domElement.requestPointerLock();
 };
 
+// COMBAT
 function homingAttack(){
  let target=null,best=65;
  for(const s of slimes){
@@ -360,32 +397,36 @@ function homingAttack(){
  }
  if(target){
   defeatSlime(target);
-  player.position.y+=1.5;
   velocityY=8;
  }else if(bossActive&&player.position.distanceTo(boss.position)<70){
-  if(bossHP>0)bossHP-=2;
+  bossHP-=2;
   burst(boss.position,0x5deaff);
+  if(bossHP<=0)defeatBoss();
  }
 }
-
+function defeatBoss(){
+ bossActive=false;
+ burst(boss.position,0xffd447);
+ score+=2000;
+ showMessage("TITAN DEFEATED!");
+}
 function damagePlayer(amount){
  if(invulnerable>0)return;
- health-=amount;
- invulnerable=1.3;
+ health-=amount;invulnerable=1.3;
  if(health<=0){
   health=100;
-  player.position.copy(checkpoint);
+  player.position.set(0,groundHeight(0,0),0);
   velocityY=0;
-  showMessage("Returning to checkpoint!");
+  showMessage("ROBOT REPAIRED!");
  }
 }
-
 let messageTimer=0;
 function showMessage(text){
- const el=document.getElementById("message");
- el.textContent=text;messageTimer=2.5;
+ document.getElementById("message").textContent=text;
+ messageTimer=2.5;
 }
 
+// MOVEMENT
 function updatePlayer(dt){
  const forward=new THREE.Vector3(-Math.sin(yaw),0,-Math.cos(yaw));
  const right=new THREE.Vector3(Math.cos(yaw),0,-Math.sin(yaw));
@@ -404,12 +445,26 @@ function updatePlayer(dt){
  }else{
   player.position.addScaledVector(move,speed*dt);
  }
+
+ if(move.lengthSq()>.01){
+  // Robot faces forward, away from the trailing camera.
+  avatar.rotation.y=Math.atan2(-move.x,-move.z)+Math.PI;
+  // Walking animation
+  const swing=Math.sin(performance.now()*.012)*.45;
+  legs[0].rotation.x=swing;
+  legs[1].rotation.x=-swing;
+  arms[0].rotation.x=-swing*.7;
+  arms[1].rotation.x=swing*.7;
+ }else{
+  legs[0].rotation.x=THREE.MathUtils.lerp(legs[0].rotation.x,0,.15);
+  legs[1].rotation.x=THREE.MathUtils.lerp(legs[1].rotation.x,0,.15);
+  arms[0].rotation.x=THREE.MathUtils.lerp(arms[0].rotation.x,0,.15);
+  arms[1].rotation.x=THREE.MathUtils.lerp(arms[1].rotation.x,0,.15);
+ }
+
  if(jumpPressed){
-  if(grounded){
-   velocityY=15;jumps=1;grounded=false;
-  }else if(jumps<2){
-   velocityY=14;jumps++;
-  }
+  if(grounded){velocityY=15;jumps=1;grounded=false;}
+  else if(jumps<2){velocityY=14;jumps++;}
  }
  jumpPressed=false;
  if(invulnerable>0)invulnerable-=dt;
@@ -418,18 +473,14 @@ function updatePlayer(dt){
  velocityY-=30*dt;
  player.position.y+=velocityY*dt;
 
- const gx=player.position.x,gz=player.position.z;
- const floor=groundHeight(gx,gz);
+ const floor=groundHeight(player.position.x,player.position.z);
  let landing=floor;
  for(const p of platforms){
-  const within=Math.abs(gx-p.x)<6&&Math.abs(gz-p.z)<4.5;
-  if(within&&previousY>=p.y&&player.position.y<=p.y&&velocityY<0){
-   landing=Math.max(landing,p.y);
-  }
+  const within=Math.abs(player.position.x-p.x)<6&&Math.abs(player.position.z-p.z)<4.5;
+  if(within&&previousY>=p.y&&player.position.y<=p.y&&velocityY<0)landing=Math.max(landing,p.y);
  }
  if(player.position.y<=landing){
-  player.position.y=landing;
-  velocityY=0;grounded=true;jumps=0;
+  player.position.y=landing;velocityY=0;grounded=true;jumps=0;
  }else grounded=false;
 
  for(const spring of springs){
@@ -439,11 +490,14 @@ function updatePlayer(dt){
  }
  player.position.x=THREE.MathUtils.clamp(player.position.x,-235,235);
  player.position.z=THREE.MathUtils.clamp(player.position.z,-235,235);
- player.rotation.y=yaw;
- body.scale.y=grounded?1.2:1.35;
- document.getElementById("speed").textContent=Math.round(move.length()*speed*3.6)+" km/h";
+
+ // Robot tilts slightly when jumping.
+ avatar.rotation.x=grounded?0:-.08;
+ document.getElementById("speed").textContent=
+  Math.round((move.length()*speed+(dashTime>0?75:0))*3.6)+" km/h";
 }
 
+// SLIME AI
 function updateSlimes(dt){
  for(const s of slimes){
   if(!s.alive)continue;
@@ -455,7 +509,6 @@ function updateSlimes(dt){
   if(d<55&&d>2){
    s.group.position.x+=(dx/d)*s.speed*dt;
    s.group.position.z+=(dz/d)*s.speed*dt;
-   s.group.rotation.y=Math.atan2(dx,dz);
   }
   s.group.position.y=groundHeight(s.group.position.x,s.group.position.z);
   s.cooldown-=dt;
@@ -467,6 +520,7 @@ function updateSlimes(dt){
  }
 }
 
+// PROJECTILES AND PARTICLES
 function updateProjectiles(dt){
  for(let i=slimeBalls.length-1;i>=0;i--){
   const b=slimeBalls[i];
@@ -475,15 +529,13 @@ function updateProjectiles(dt){
   b.life-=dt;
   const floor=groundHeight(b.mesh.position.x,b.mesh.position.z);
   if(b.life<=0||b.mesh.position.y<floor+.5||
-    b.mesh.position.distanceTo(player.position.clone().add(new THREE.Vector3(0,1,0)))<1.4){
-   // Slime balls vanish harmlessly on contact.
+   b.mesh.position.distanceTo(player.position.clone().add(new THREE.Vector3(0,1,0)))<1.4){
    scene.remove(b.mesh);slimeBalls.splice(i,1);
   }
  }
  for(let i=enemyShots.length-1;i>=0;i--){
   const b=enemyShots[i];
-  b.mesh.position.addScaledVector(b.velocity,dt);
-  b.life-=dt;
+  b.mesh.position.addScaledVector(b.velocity,dt);b.life-=dt;
   if(b.mesh.position.distanceTo(player.position)<2){
    damagePlayer(15);scene.remove(b.mesh);enemyShots.splice(i,1);continue;
   }
@@ -501,17 +553,19 @@ function updateProjectiles(dt){
   }
   if(bossActive&&b.mesh.position.distanceTo(boss.position.clone().add(new THREE.Vector3(0,4,0)))<4){
    bossHP--;burst(b.mesh.position,0x5deaff);b.life=0;
-   if(bossHP<=0){bossActive=false;burst(boss.position,0xffd447);showMessage("TITAN DEFEATED!");score+=2000;}
+   if(bossHP<=0)defeatBoss();
   }
   if(b.life<=0){scene.remove(b.mesh);shots.splice(i,1);}
  }
  for(let i=particles.length-1;i>=0;i--){
-  const p=particles[i];p.mesh.position.addScaledVector(p.velocity,dt);
+  const p=particles[i];
+  p.mesh.position.addScaledVector(p.velocity,dt);
   p.velocity.y-=12*dt;p.life-=dt;
   if(p.life<=0){scene.remove(p.mesh);particles.splice(i,1);}
  }
 }
 
+// COLLECTIBLES
 function updateCollectibles(dt){
  for(const r of rings){
   if(r.used)continue;
@@ -532,6 +586,7 @@ function updateCollectibles(dt){
  }
 }
 
+// BOSS
 function updateBoss(dt){
  if(!bossActive)return;
  boss.rotation.y+=dt*.5;
@@ -543,20 +598,29 @@ function updateBoss(dt){
  }
  boss.position.y=groundHeight(boss.position.x,boss.position.z);
  bossCooldown-=dt;
- if(bossCooldown<=0&&d<65){
-  bossShot();bossCooldown=2.5;
- }
+ if(bossCooldown<=0&&d<65){bossShot();bossCooldown=2.5;}
  if(d<8)damagePlayer(20);
 }
 
-function updateCamera(){
- const target=new THREE.Vector3(
-  player.position.x+Math.sin(yaw)*12,
-  player.position.y+7+pitch*8,
-  player.position.z+Math.cos(yaw)*12
+// CAMERA
+function updateCamera(dt){
+ // Camera stays behind the robot, looking over its shoulder.
+ const behind=new THREE.Vector3(
+  Math.sin(yaw)*11,
+  5.2+pitch*5,
+  Math.cos(yaw)*11
  );
- camera.position.lerp(target,.12);
- camera.lookAt(player.position.x,player.position.y+1.5,player.position.z);
+ const desired=new THREE.Vector3(
+  player.position.x+behind.x,
+  player.position.y+behind.y,
+  player.position.z+behind.z
+ );
+ camera.position.lerp(desired,1-Math.pow(.001,dt));
+ camera.lookAt(
+  player.position.x,
+  player.position.y+1.8,
+  player.position.z
+ );
 }
 
 function updateHUD(){
@@ -572,6 +636,7 @@ function updateMessage(dt){
  }
 }
 
+// MAIN LOOP
 function animate(){
  requestAnimationFrame(animate);
  const dt=Math.min(clock.getDelta(),.04);
@@ -581,7 +646,7 @@ function animate(){
  updateProjectiles(dt);
  updateCollectibles(dt);
  updateBoss(dt);
- updateCamera();
+ updateCamera(dt);
  updateHUD();
  updateMessage(dt);
  renderer.render(scene,camera);
