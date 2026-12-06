@@ -160,218 +160,284 @@ ancientRing.position.set(0,groundHeight(0,0)+10,-90);
 scene.add(ancientRing);
 
 
-// VOLT CHARACTER 16.0 — IMPROVED 3D MODEL
+
+// VOLT 17.0 — ADVANCED CHARACTER MODEL
 
 const player = new THREE.Group();
-player.position.set(0, groundHeight(0,0), 0);
+player.position.set(0,groundHeight(0,0),0);
 scene.add(player);
 
 const avatar = new THREE.Group();
 player.add(avatar);
 
-// Materials
-const furBlue = mat(0x0874d1,.42,.05);
-const furLight = mat(0x168fe9,.4,.05);
-const furDark = mat(0x064b9a,.5,.1);
-const skin = mat(0xe6bca0,.7);
-const shoeOrange = mat(0xff781d,.3,.15);
-const shoeWhite = mat(0xf4f7fa,.35,.05);
-const shoeDark = mat(0x202d3b,.35,.3);
-const metalSilver = mat(0x8fa9bb,.25,.8);
-const eyeWhite = mat(0xffffff,.18);
-const eyeBlack = mat(0x07121c,.18);
+const V = {
+ blue:mat(0x0876d5,.34,.12),
+ blue2:mat(0x168fe9,.3,.12),
+ blueDark:mat(0x034b96,.42,.15),
+ blueLight:mat(0x4abaff,.25,.1,0x075aab,.3),
+ cream:mat(0xf1d8b9,.65),
+ orange:mat(0xff781d,.28,.15),
+ white:mat(0xf4f8ff,.25),
+ dark:mat(0x172330,.3,.5),
+ silver:mat(0x9eb8c8,.22,.8),
+ black:mat(0x101820,.2),
+ eye:mat(0xffffff,.16),
+ iris:mat(0x27a96b,.18),
+ pupil:mat(0x07121c,.12),
+ cyan:mat(0x3cffff,.18,.2,0x00cfff,2.2),
+ gold:mat(0xffbd44,.25,.5)
+};
 
-// Helper for smooth ellipsoids
-function ellipsoid(parent,x,y,z,sx,sy,sz,material){
- const m = sphere(x,y,z,1,material,parent);
+function vSphere(parent,x,y,z,sx,sy,sz,material){
+ const m=sphere(x,y,z,1,material,parent);
  m.scale.set(sx,sy,sz);
  return m;
 }
-
-// BODY
-const torso = ellipsoid(avatar,0,1.48,0,.66,.9,.48,furBlue);
-ellipsoid(avatar,0,1.43,-.12,.53,.72,.45,furLight);
-
-// Chest detail
-ellipsoid(avatar,0,1.35,-.43,.37,.5,.09,skin);
-
-// Neck
-cylinder(0,2.15,0,.28,.3,.4,furDark,avatar);
-
-// HEAD
-const head = new THREE.Group();
-head.position.set(0,2.55,-.04);
-avatar.add(head);
-
-ellipsoid(head,0,.2,0,.77,.82,.72,furBlue);
-ellipsoid(head,0,.15,-.12,.72,.7,.68,furLight);
-
-// Muzzle
-ellipsoid(head,0,-.25,-.61,.43,.29,.3,skin);
-ellipsoid(head,0,-.35,-.79,.2,.08,.12,mat(0x252b31));
-
-// Eyes — custom shapes
-for(const side of [-1,1]){
- const eye = ellipsoid(head,side*.24,.37,-.61,.23,.37,.15,eyeWhite);
- eye.rotation.z=side*-.13;
- ellipsoid(head,side*.21,.34,-.745,.105,.23,.07,eyeBlack);
- ellipsoid(head,side*.19,.45,-.81,.045,.07,.025,eyeWhite);
-
- // Eyebrows
- const brow=box(side*.25,.73,-.57,.35,.09,.12,furDark,head);
- brow.rotation.z=side*.12;
-
- // Ears
- const ear=ellipsoid(head,side*.59,.78,.02,.19,.34,.14,furBlue);
- ear.rotation.z=side*-.3;
- ellipsoid(head,side*.59,.79,-.105,.1,.22,.04,skin);
+function vBox(parent,x,y,z,sx,sy,sz,material){
+ return box(x,y,z,sx,sy,sz,material,parent);
 }
+function vSpike(parent,x,y,z,length,width,angle=0,material=V.blue){
+ const g=new THREE.Group();
+ g.position.set(x,y,z);
+ g.rotation.z=angle;
+ parent.add(g);
 
-// BACKWARD-SWEPT SPIKES
-// Volt faces toward local negative Z.
-// These cones point toward positive Z, behind his head.
-const spikeMaterial = furBlue;
-const spikeHighlight = furLight;
-
-function makeBackSpike(x,y,z,length,width,angle=0){
- const spike = new THREE.Mesh(
-  new THREE.ConeGeometry(width,length,12),
-  spikeMaterial
+ const cone=new THREE.Mesh(
+  new THREE.ConeGeometry(width,length,16,4),
+  material
  );
- // Cone tip initially points upward (+Y).
- // Rotate it so the tip points backward (+Z).
- spike.rotation.x = Math.PI/2;
- spike.rotation.z = angle;
- spike.position.set(x,y,z);
- spike.castShadow=true;
- head.add(spike);
+ cone.rotation.x=Math.PI/2;
+ cone.position.z=length*.27;
+ cone.castShadow=true;
+ g.add(cone);
 
- // Small highlight strip along the spike
- const highlight = new THREE.Mesh(
-  new THREE.ConeGeometry(width*.3,length*.78,8),
-  spikeHighlight
+ const highlight=new THREE.Mesh(
+  new THREE.ConeGeometry(width*.24,length*.72,10,2),
+  V.blueLight
  );
  highlight.rotation.x=Math.PI/2;
- highlight.rotation.z=angle;
- highlight.position.set(x-width*.18,y,z-.025);
- head.add(highlight);
+ highlight.position.set(-width*.25,0,length*.28);
+ g.add(highlight);
+ return g;
 }
 
-// Five main quills swept backward
-makeBackSpike(-.42,.55,.2,.95,.28,-.35);
-makeBackSpike(-.2,.76,.22,1.15,.32,-.18);
-makeBackSpike(.05,.8,.2,1.3,.34,0);
-makeBackSpike(.3,.7,.18,1.12,.3,.2);
-makeBackSpike(.5,.48,.12,.9,.25,.38);
+// MAIN BODY
+const torso=new THREE.Group();
+avatar.add(torso);
 
-// Additional smaller rear quills
-makeBackSpike(-.45,.1,.35,.78,.22,-.3);
-makeBackSpike(0,.22,.45,.95,.25,0);
-makeBackSpike(.42,.1,.35,.78,.22,.3);
+vSphere(torso,0,1.45,0,.66,.88,.48,V.blue);
+vSphere(torso,0,1.48,-.22,.52,.72,.34,V.blue2);
 
-// BACK FUR DETAILS
-for(let i=0;i<4;i++){
- const tuft=ellipsoid(
-  avatar,
-  (i-1.5)*.2,
-  1.6,
-  .42,
-  .13,.32,.2,
-  furDark
- );
- tuft.rotation.x=-.3;
+// Chest and belly
+vSphere(torso,0,1.32,-.43,.39,.52,.10,V.cream);
+vSphere(torso,0,1.77,-.43,.36,.24,.09,V.cream);
+
+// Neck
+vSphere(torso,0,2.15,-.02,.3,.3,.29,V.blueDark);
+
+// HEAD
+const head=new THREE.Group();
+head.position.set(0,2.65,-.04);
+avatar.add(head);
+
+vSphere(head,0,.1,0,.78,.82,.72,V.blue);
+vSphere(head,0,.12,-.13,.73,.76,.66,V.blue2);
+
+// Cheeks
+for(const side of [-1,1]){
+ const cheek=vSphere(head,side*.48,-.12,-.37,.3,.31,.28,V.blueLight);
+ cheek.rotation.z=side*.2;
 }
 
-// ARMS
+// Muzzle
+vSphere(head,0,-.28,-.62,.45,.31,.31,V.cream);
+vSphere(head,0,-.36,-.84,.24,.12,.14,V.cream);
+vSphere(head,0,-.19,-.91,.105,.075,.09,V.black);
+
+// Mouth
+const mouth=new THREE.Mesh(
+ new THREE.TorusGeometry(.16,.025,8,24,Math.PI),
+ V.dark
+);
+mouth.position.set(0,-.43,-.87);
+mouth.rotation.z=Math.PI;
+head.add(mouth);
+
+// EYES
+for(const side of [-1,1]){
+ const eye=vSphere(head,side*.25,.38,-.58,.245,.36,.17,V.eye);
+ eye.rotation.z=side*-.12;
+
+ vSphere(head,side*.23,.35,-.73,.125,.24,.085,V.iris);
+ vSphere(head,side*.23,.34,-.79,.075,.19,.055,V.pupil);
+ vSphere(head,side*.20,.45,-.835,.035,.065,.025,V.white);
+
+ const brow=vBox(head,side*.25,.78,-.56,.36,.09,.13,V.blueDark);
+ brow.rotation.z=side*.15;
+
+ // Ears
+ const ear=vSphere(head,side*.58,.73,.03,.21,.34,.14,V.blue);
+ ear.rotation.z=side*-.28;
+ vSphere(head,side*.58,.76,-.09,.12,.22,.055,V.cream);
+}
+
+// DISTINCTIVE BACKWARD QUILLS
+// Every quill points toward the rear (+Z).
+const quills=new THREE.Group();
+head.add(quills);
+
+vSpike(quills,-.53,.46,.18,1.05,.29,-.38,V.blueDark);
+vSpike(quills,-.32,.69,.16,1.28,.32,-.22,V.blue);
+vSpike(quills,-.08,.76,.13,1.42,.35,-.08,V.blue2);
+vSpike(quills,.18,.73,.14,1.35,.34,.12,V.blue);
+vSpike(quills,.42,.56,.16,1.12,.29,.3,V.blueDark);
+vSpike(quills,-.48,.04,.32,.94,.24,-.28,V.blue);
+vSpike(quills,-.17,.15,.42,1.08,.26,-.1,V.blue2);
+vSpike(quills,.17,.13,.42,1.08,.26,.1,V.blue);
+vSpike(quills,.46,.03,.32,.94,.24,.28,V.blueDark);
+
+// Additional small neck quills
+vSpike(avatar,-.48,1.78,.38,.58,.17,-.4,V.blueDark);
+vSpike(avatar,.48,1.78,.38,.58,.17,.4,V.blueDark);
+
+// BACKPACK / ENERGY CORE
+const backpack=new THREE.Group();
+backpack.position.set(0,1.65,.48);
+avatar.add(backpack);
+
+vBox(backpack,0,0,0,.82,.94,.38,V.dark);
+vBox(backpack,0,.02,.23,.59,.67,.14,V.silver);
+vBox(backpack,0,.02,.32,.36,.46,.08,V.cyan);
+
+for(const side of [-1,1]){
+ vSphere(backpack,side*.45,.05,.08,.12,.3,.14,V.gold);
+}
+
+// SHOULDER AND ARM SYSTEM
 const arms=[];
 const hands=[];
 
 for(const side of [-1,1]){
  const arm=new THREE.Group();
- arm.position.set(side*.65,1.95,0);
+ arm.position.set(side*.67,2.04,0);
  avatar.add(arm);
 
- ellipsoid(arm,0,-.18,0,.23,.3,.23,furBlue);
- cylinder(0,-.53,0,.15,.19,.55,furLight,arm);
+ vSphere(arm,0,0,0,.32,.32,.31,V.blueDark);
+ vSphere(arm,0,-.18,-.03,.27,.29,.27,V.blue2);
 
- // Wrist guard
- const guard=cylinder(0,-.83,0,.23,.23,.2,metalSilver,arm);
- const guardBand=cylinder(0,-.84,-.02,.24,.24,.08,furDark,arm);
+ const upper=vSphere(arm,0,-.45,0,.23,.36,.23,V.blue);
+ upper.rotation.z=side*-.08;
 
- // Glowing guard
- ellipsoid(arm,0,-.83,-.22,.11,.08,.04,M.cyan);
+ vSphere(arm,0,-.73,-.02,.20,.18,.20,V.dark);
 
- // Hand
+ const forearm=vSphere(arm,0,-.95,-.03,.23,.34,.22,V.blue2);
+ forearm.rotation.z=side*-.08;
+
+ // Wrist armor
+ const cuff=cylinder(0,-1.18,-.02,.28,.25,.19,V.silver,arm);
+ cuff.rotation.x=.08;
+ const glow=vSphere(arm,0,-1.18,-.24,.12,.09,.035,V.cyan);
+
+ // Hand and fingers
  const hand=new THREE.Group();
- hand.position.set(0,-1.02,-.02);
+ hand.position.set(0,-1.36,-.02);
  arm.add(hand);
- ellipsoid(hand,0,0,0,.22,.18,.2,skin);
 
- // Fingers
- for(let i=0;i<3;i++){
-  ellipsoid(hand,(i-1)*.12,-.12,-.1,.055,.12,.07,skin);
+ vSphere(hand,0,0,0,.23,.19,.18,V.cream);
+ for(let f=0;f<4;f++){
+  const finger=vSphere(
+   hand,
+   (f-1.5)*.095,
+   -.14,
+   -.04,
+   .055,.14,.065,
+   V.cream
+  );
+  finger.rotation.z=(f-1.5)*.1;
  }
+ vSphere(hand,side*.21,-.04,-.08,.08,.14,.08,V.cream);
+
+ // Shoulder armor
+ const shoulder=vSphere(arm,0,.12,.02,.34,.22,.32,V.silver);
+ shoulder.position.y=.16;
+
  arms.push(arm);
  hands.push(hand);
 }
 
-// LEGS
+// LEG SYSTEM
 const legs=[];
-const feet=[];
+const shoes=[];
 
 for(const side of [-1,1]){
  const leg=new THREE.Group();
- leg.position.set(side*.32,.83,0);
+ leg.position.set(side*.34,.85,0);
  avatar.add(leg);
 
- ellipsoid(leg,0,-.2,0,.23,.33,.24,furBlue);
- cylinder(0,-.48,0,.15,.18,.42,furDark,leg);
- ellipsoid(leg,0,-.7,-.03,.2,.16,.2,furLight);
+ vSphere(leg,0,-.18,0,.24,.31,.25,V.blueDark);
+ vSphere(leg,0,-.43,-.02,.18,.29,.19,V.blue2);
+ vSphere(leg,0,-.66,-.03,.20,.18,.21,V.dark);
 
- // Shoes
+ // Futuristic running shoe
  const shoe=new THREE.Group();
- shoe.position.set(0,-.87,-.12);
+ shoe.position.set(0,-.84,-.12);
  leg.add(shoe);
 
- ellipsoid(shoe,0,0,-.1,.35,.25,.58,shoeOrange);
- ellipsoid(shoe,0,.12,-.13,.27,.12,.4,shoeWhite);
- ellipsoid(shoe,0,-.18,-.12,.36,.08,.59,shoeDark);
+ vSphere(shoe,0,0,-.08,.36,.25,.58,V.orange);
+ vSphere(shoe,0,.13,-.13,.29,.13,.43,V.white);
+ vSphere(shoe,0,-.18,-.11,.38,.075,.62,V.dark);
+ vSphere(shoe,0,-.23,-.12,.38,.045,.62,V.white);
 
- // Shoe stripe
- const stripe=box(0,.15,-.25,.45,.055,.09,M.cyan,shoe);
- stripe.rotation.x=-.1;
+ // Shoe front bumper
+ vSphere(shoe,0,-.02,-.56,.27,.13,.13,V.orange);
 
- // Sole
- ellipsoid(shoe,0,-.2,-.12,.37,.065,.61,shoeWhite);
+ // Cyan side accents
+ for(const side2 of [-1,1]){
+  const stripe=vBox(
+   shoe,side2*.29,.02,-.1,
+   .055,.09,.34,V.cyan
+  );
+  stripe.rotation.z=.15;
+ }
+
+ // Shoe top buckle
+ vBox(shoe,0,.23,-.16,.3,.055,.12,V.silver);
 
  legs.push(leg);
- feet.push(shoe);
+ shoes.push(shoe);
 }
 
-// Tail
-const tail = new THREE.Group();
-tail.position.set(0,1.15,.48);
+// TAIL
+const tail=new THREE.Group();
+tail.position.set(0,1.18,.45);
 avatar.add(tail);
-const tailBase=ellipsoid(tail,0,0,.18,.22,.23,.35,furBlue);
-const tailTip= new THREE.Mesh(
- new THREE.ConeGeometry(.25,.8,12),
- furBlue
-);
-tailTip.rotation.x=Math.PI/2;
-tailTip.position.set(0,0,.55);
-tailTip.castShadow=true;
-tail.add(tailTip);
 
-// Character animation references
-const voltAnimation = {
- legs,
+vSphere(tail,0,0,.12,.23,.23,.26,V.blue);
+const tailCone=new THREE.Mesh(
+ new THREE.ConeGeometry(.25,.85,14),
+ V.blue2
+);
+tailCone.rotation.x=Math.PI/2;
+tailCone.position.set(0,0,.58);
+tailCone.castShadow=true;
+tail.add(tailCone);
+
+// GLOWING CHARACTER DETAILS
+const chestCore=vSphere(avatar,0,1.7,-.535,.105,.105,.035,V.cyan);
+const headMark=vSphere(head,0,.02,-.735,.07,.045,.035,V.cyan);
+
+// Animation references
+const voltAnimation={
+ avatar,
+ head,
+ quills,
+ torso,
  arms,
  hands,
- tail,
- head,
- avatar
+ legs,
+ shoes,
+ tail
 };
-
 
 // Energy trail
 const trails=[];
